@@ -11,6 +11,6 @@ export function meta() {
   ]
 }
 
-export default function Pokemon() {
+export default function NotFound() {
   return <NotFoundPage />
 }

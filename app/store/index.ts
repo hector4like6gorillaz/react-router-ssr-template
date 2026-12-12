@@ -1,6 +1,5 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit'
 import { useDispatch, useSelector } from 'react-redux'
-import counterReducer from './reducers/counterSlice'
 import navigationReducer from './reducers/navigationSlice'
 import userReducer from './reducers/userSlice'
 import { withRehydrate } from './persistence'
@@ -10,7 +9,7 @@ import { withRehydrate } from './persistence'
  *
  * - `user`: snapshot del usuario de la sesión, hidratado desde el loader
  *   raíz (app/root.tsx). NUNCA contiene tokens.
- * - `navigation`, `counter`: estado de UI.
+ * - `navigation`: estado de UI.
  *
  * Los datos del servidor (listas, detalle, etc.) van en TanStack Query,
  * no aquí.
@@ -19,7 +18,6 @@ import { withRehydrate } from './persistence'
  * (vacía por defecto → nada se guarda en el navegador).
  */
 const rootReducer = combineReducers({
-  counter: counterReducer,
   navigation: navigationReducer,
   user: userReducer,
 })

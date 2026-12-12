@@ -10,7 +10,7 @@ import type { RootState } from './index'
  * Para persistir algo en localStorage, agrégalo aquí:
  *
  *   navigation: ['collapseDesktop'],   // solo esas claves del slice
- *   counter: true,                     // el slice completo
+ *   miSlice: true,                     // el slice completo
  *
  * Reglas:
  * - Nunca persistas tokens ni secretos: una guarda descarta cualquier
