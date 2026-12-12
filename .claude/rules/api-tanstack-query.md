@@ -25,9 +25,9 @@ Reglas:
 
 - El navegador **solo** habla con `/api/*` (BFF). Usa `SERVICE` (JSON) o `SERVICE_FORMDATA` (multipart) de `~/shared/http/axios`. Nunca `fetch` directo, nunca la URL del backend, nunca headers `Authorization`. `AUTHSERVICE*` son alias heredados de `SERVICE*`: no los uses en código nuevo.
 - Los paths de endpoint empiezan con `/v1/...` (sin `/api`: ya es el `baseURL`) y se centralizan en una constante `<DOMINIO>_ENDPOINTS` en el service.
-- Respuesta estándar del backend: `IBaseApi<T>` = `{ code, data, message, success }` (`~/interfaces/baseApi.interface`). Listas paginadas: `IBaseApi<IPagination<T[]>>` (`{ results, pagination }`). El service devuelve el body completo; el hook de la feature desenvuelve `.data`.
+- Respuesta de éxito del backend NestJS: `IBaseApi<T>` = `{ data }` (`~/interfaces/baseApi.interface`). Listas paginadas: `IBaseApi<IPagination<T[]>>` (`{ results, pagination }`). El service devuelve el body completo; el hook de la feature desenvuelve `.data`.
 - Si un endpoint **no** devuelve el envoltorio `{ data }`, tipa el body crudo (sin `IBaseApi`) y déjalo explicado en un comentario en la interface y en el service.
-- Error tipado: `AxiosError<IApiErrorResponse>` (`~/interfaces/errors.interface`). `CustomError` es un alias `@deprecated` que aún usa el código existente; en código nuevo usa `IApiErrorResponse`.
+- Error tipado: `AxiosError<IApiErrorResponse>` (`~/interfaces/errors.interface`), forma `{ statusCode, message, error, path, requestId }`; `message` es arreglo en errores de validación. `CustomError` es un alias `@deprecated` que aún usa el código existente; en código nuevo usa `IApiErrorResponse`.
 - **401**: no lo manejes en hooks. El interceptor de `axios.ts` ya manda a `/login` cuando el BFF responde 401 (sesión expirada y refresh fallido).
 - **Toasts**: en el hook de la feature, con `notifyToast(mensaje, 'error' | 'warning' | 'success')` de `~/shared/utils/toast.utils`. Nunca en service/querys/mutations ni en la página.
 - Opciones de query usadas en todo el repo: `retry: false` y `refetchOnWindowFocus: false`. El `QueryClient` de `root.tsx` no tiene defaults, así que ponlas en cada `useQuery`.
@@ -239,7 +239,7 @@ export default useCreateUser
 Notas del patrón actual:
 - `isLoading` que expone el hook es `isFetching` (query) o `isPending` (mutation).
 - Este patrón (estado local + `useEffect`) dispara los warnings conocidos `react-hooks/set-state-in-effect` y `exhaustive-deps` (`onSuccess` fuera de deps). Son warnings aceptados en `eslint.config.js`; no los conviertas en errores ni reescribas hooks existentes por eso.
-- Si necesitas el mensaje del backend en el toast: `error?.response?.data.message` (forma `IApiErrorResponse`).
+- Si necesitas el mensaje del backend en el toast: `getApiErrorMessage(error?.response?.data)` de `~/interfaces/errors.interface` (junta los mensajes de validación, que llegan como arreglo).
 
 Orquestador (`hooks/useUsers.ts`): compone y conecta refetch tras mutar.
 

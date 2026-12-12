@@ -1,12 +1,9 @@
+/**
+ * Respuesta de éxito del backend NestJS: todo va envuelto en `{ data }`
+ * (interceptor global del backend). Contrato completo en el README del backend.
+ */
 export interface IBaseApi<T> {
-  code: number
   data: T
-  message: string
-  success: boolean
-}
-
-export interface IBaseApiGoogle<T> extends IBaseApi<T> {
-  errorCode: string
 }
 
 export interface ISelectPicker {
