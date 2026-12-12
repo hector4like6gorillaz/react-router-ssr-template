@@ -86,8 +86,6 @@ td {
 }
 
 .ant-btn-primary {
-  background-color: var(--color-primary);
-  border-color: var(--color-primary);
   border-radius: 0.375rem !important;
   box-shadow: var(--shadow-button) !important;
 }
