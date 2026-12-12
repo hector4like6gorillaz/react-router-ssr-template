@@ -27,8 +27,3 @@ export const getApiErrorMessage = (
     ? body.message.join(', ')
     : body.message || fallback
 }
-
-/**
- * @deprecated Alias para imports existentes. Usa {@link IApiErrorResponse}.
- */
-export type CustomError = IApiErrorResponse

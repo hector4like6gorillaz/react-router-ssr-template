@@ -6,7 +6,7 @@ import {
   type Session,
   type SessionStorage,
 } from 'react-router'
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 import type { AuthTokens } from './auth.config.server'
 import { getSessionCookieSecure, getSessionSecrets } from './auth.env.server'
 
@@ -117,7 +117,8 @@ export const startSession = (
   user: IUserInfo,
 ) => {
   handle.session.set('accessToken', tokens.accessToken)
-  if (tokens.refreshToken) handle.session.set('refreshToken', tokens.refreshToken)
+  if (tokens.refreshToken)
+    handle.session.set('refreshToken', tokens.refreshToken)
   else handle.session.unset('refreshToken')
   handle.session.set('user', user)
   handle.dirty = true
@@ -127,7 +128,8 @@ export const startSession = (
 export const updateTokens = (handle: SessionHandle, tokens: AuthTokens) => {
   handle.session.set('accessToken', tokens.accessToken)
   // Con rotación el backend devuelve un refresh nuevo; si no lo manda, se conserva el actual.
-  if (tokens.refreshToken) handle.session.set('refreshToken', tokens.refreshToken)
+  if (tokens.refreshToken)
+    handle.session.set('refreshToken', tokens.refreshToken)
   handle.dirty = true
 }
 
@@ -160,11 +162,17 @@ export const sessionMiddleware: MiddlewareFunction<Response> = async (
   const response = await next()
 
   if (handle.destroyed) {
-    return appendSetCookie(response, await sessionStorage.destroySession(session))
+    return appendSetCookie(
+      response,
+      await sessionStorage.destroySession(session),
+    )
   }
 
   if (handle.dirty) {
-    return appendSetCookie(response, await sessionStorage.commitSession(session))
+    return appendSetCookie(
+      response,
+      await sessionStorage.commitSession(session),
+    )
   }
 
   return response

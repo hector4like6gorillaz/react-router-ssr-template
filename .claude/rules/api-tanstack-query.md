@@ -1,11 +1,11 @@
 ---
 paths:
-  - "app/features/*/api/**/*.ts"
-  - "app/features/*/hooks/**/*.{ts,tsx}"
-  - "app/features/*/pages/**/*.tsx"
-  - "app/features/*/interfaces/**/*.ts"
-  - "app/shared/http/**/*.ts"
-  - "app/interfaces/**/*.ts"
+  - 'app/features/*/api/**/*.ts'
+  - 'app/features/*/hooks/**/*.{ts,tsx}'
+  - 'app/features/*/pages/**/*.tsx'
+  - 'app/features/*/interfaces/**/*.ts'
+  - 'app/shared/http/**/*.ts'
+  - 'app/interfaces/**/*.ts'
 ---
 
 # Consumo de endpoints con TanStack Query
@@ -14,7 +14,7 @@ Flujo de capas (una por archivo, siempre en este orden):
 
 ```
 api/<dominio>.service.ts     axios puro: llama a /api/v1/... y devuelve el body
-api/<dominio>.querys.ts      useQuery: queryKey + queryFn (sin lógica de UI)
+api/<dominio>.queries.ts     useQuery: queryKey + queryFn (sin lógica de UI)
 api/<dominio>.mutations.ts   useMutation: mutationFn (sin lógica de UI)
 hooks/useGetX.ts, useCreateX.ts  hook de la feature: estado, toasts, onSuccess
 hooks/use<Feature>.ts        orquestador: compone los hooks que usa la página
@@ -23,16 +23,16 @@ pages/<Feature>Module.tsx    solo pinta lo que devuelve use<Feature>()
 
 Reglas:
 
-- El navegador **solo** habla con `/api/*` (BFF). Usa `SERVICE` (JSON) o `SERVICE_FORMDATA` (multipart) de `~/shared/http/axios`. Nunca `fetch` directo, nunca la URL del backend, nunca headers `Authorization`. `AUTHSERVICE*` son alias heredados de `SERVICE*`: no los uses en código nuevo.
+- El navegador **solo** habla con `/api/*` (BFF). Usa `SERVICE` (JSON) o `SERVICE_FORMDATA` (multipart) de `~/shared/http/axios`. Nunca `fetch` directo, nunca la URL del backend, nunca headers `Authorization`.
 - Los paths de endpoint empiezan con `/v1/...` (sin `/api`: ya es el `baseURL`) y se centralizan en una constante `<DOMINIO>_ENDPOINTS` en el service.
 - Respuesta de éxito del backend NestJS: `IBaseApi<T>` = `{ data }` (`~/interfaces/baseApi.interface`). Listas paginadas: `IBaseApi<IPagination<T[]>>` (`{ results, pagination }`). El service devuelve el body completo; el hook de la feature desenvuelve `.data`.
 - Si un endpoint **no** devuelve el envoltorio `{ data }`, tipa el body crudo (sin `IBaseApi`) y déjalo explicado en un comentario en la interface y en el service.
-- Error tipado: `AxiosError<IApiErrorResponse>` (`~/interfaces/errors.interface`), forma `{ statusCode, message, error, path, requestId }`; `message` es arreglo en errores de validación. `CustomError` es un alias `@deprecated` que aún usa el código existente; en código nuevo usa `IApiErrorResponse`.
+- Error tipado: `AxiosError<IApiErrorResponse>` (`~/interfaces/errors.interface`), forma `{ statusCode, message, error, path, requestId }`; `message` es arreglo en errores de validación.
 - **401**: no lo manejes en hooks. El interceptor de `axios.ts` ya manda a `/login` cuando el BFF responde 401 (sesión expirada y refresh fallido).
-- **Toasts**: en el hook de la feature, con `notifyToast(mensaje, 'error' | 'warning' | 'success')` de `~/shared/utils/toast.utils`. Nunca en service/querys/mutations ni en la página.
+- **Toasts**: en el hook de la feature, con `notifyToast(mensaje, 'error' | 'warning' | 'success')` de `~/shared/utils/toast.utils`. Nunca en service/queries/mutations ni en la página.
 - Opciones de query usadas en todo el repo: `retry: false` y `refetchOnWindowFocus: false`. El `QueryClient` de `root.tsx` no tiene defaults, así que ponlas en cada `useQuery`.
 - Tras una mutation, refresca los datos llamando a `refetch` de los hooks afectados desde el `onSuccess` que arma el hook orquestador.
-- Al cerrar sesión ya se hace `queryClient.clear()` (`CloseSessionModule`); no guardes datos del servidor en otro lado.
+- Al cerrar sesión ya se hace `queryClient.clear()` (`useCloseSession` de `features/close-session`); no guardes datos del servidor en otro lado.
 - Tipos de respuesta en `features/<feature>/interfaces/<dominio>.interface.ts`, con prefijo `I`. Tipos globales reutilizables, en `app/interfaces/`.
 
 Plantillas con una feature ilustrativa `users` (no existe en el repo); reemplaza dominio, endpoint y tipos.
@@ -58,9 +58,7 @@ export const getUsers = async (
   return data
 }
 
-export const postUser = async (
-  body: ICreateUser,
-): Promise<IBaseApi<IUser>> => {
+export const postUser = async (body: ICreateUser): Promise<IBaseApi<IUser>> => {
   const { data } = await SERVICE.post<IBaseApi<IUser>>(
     USERS_ENDPOINTS.users,
     body,
@@ -71,7 +69,7 @@ export const postUser = async (
 
 Archivos: construye un `FormData` en el service y envíalo con `SERVICE_FORMDATA.post(...)`.
 
-## 2. Query: `api/users.querys.ts`
+## 2. Query: `api/users.queries.ts`
 
 ```ts
 import { useQuery } from '@tanstack/react-query'
@@ -121,7 +119,7 @@ Query (`hooks/useGetUsers.ts`): exporta la interface del resultado y el hook por
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { IPagination } from '~/interfaces/baseApi.interface'
 import { notifyToast } from '~/shared/utils/toast.utils'
-import { useFetchUsers } from '../api/users.querys'
+import { useFetchUsers } from '../api/users.queries'
 import type { IUser } from '../interfaces/users.interface'
 
 export interface IUseGetUsers {
@@ -237,6 +235,7 @@ export default useCreateUser
 ```
 
 Notas del patrón actual:
+
 - `isLoading` que expone el hook es `isFetching` (query) o `isPending` (mutation).
 - Este patrón (estado local + `useEffect`) dispara los warnings conocidos `react-hooks/set-state-in-effect` y `exhaustive-deps` (`onSuccess` fuera de deps). Son warnings aceptados en `eslint.config.js`; no los conviertas en errores ni reescribas hooks existentes por eso.
 - Si necesitas el mensaje del backend en el toast: `getApiErrorMessage(error?.response?.data)` de `~/interfaces/errors.interface` (junta los mensajes de validación, que llegan como arreglo).

@@ -1,12 +1,12 @@
-import DasboardModule from '~/features/dashboard/pages/DasboardModule'
+import DashboardModule from '~/features/dashboard/pages/DashboardModule'
 
 export function meta() {
   return [
     { title: 'Dashboard' },
-    { name: 'Dashboard module', content: 'You are in the dashboard' },
+    { name: 'Dashboard module', content: 'Dashboard de la aplicación' },
   ]
 }
 
-export default function Pokemon() {
-  return <DasboardModule />
+export default function Dashboard() {
+  return <DashboardModule />
 }

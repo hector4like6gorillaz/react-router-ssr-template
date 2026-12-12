@@ -2,7 +2,7 @@ import { Button } from 'antd'
 import SVG from '~/assets/404.svg'
 import { useNavigate } from 'react-router'
 
-const NotFoundPage = () => {
+const NotFoundModule = () => {
   const navigate = useNavigate()
 
   return (
@@ -32,4 +32,4 @@ const NotFoundPage = () => {
   )
 }
 
-export default NotFoundPage
+export default NotFoundModule

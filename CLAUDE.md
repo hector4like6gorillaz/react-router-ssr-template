@@ -8,11 +8,12 @@ Template frontend: **React Router 8 (modo framework, SSR)** + servidor Express p
 npm run dev          # react-router dev (puerto 5173); variantes dev:dev | dev:qa | dev:localdev ...
 npm run typecheck    # react-router typegen && tsc --noEmit
 npm run lint         # eslint . (STRICT_LINT=true npm run lint para el modo estricto)
+npm run format       # prettier --write . (format:check solo comprueba)
 npm run build        # typegen + tsc + eslint + react-router build
 npm start            # node server/server.js (producción, tras el build)
 ```
 
-Antes de dar algo por terminado: `npm run typecheck` y `npm run lint` sin errores nuevos (ya hay warnings conocidos).
+Antes de dar algo por terminado: `npm run typecheck`, `npm run lint` (0 errores; hay algunos warnings conocidos de `react-perf`) y `npm run format:check`.
 
 ## Mapa de carpetas
 
@@ -22,14 +23,16 @@ app/
   routes.ts            Registro de rutas (routeFiles + RouteConfig)
   routes/              Módulos de ruta: meta, loader, action, middleware. Delgados: renderizan un <X>Module
   features/<feature>/  Dominio: api/ hooks/ pages/ components/ interfaces/
-  interfaces/          Tipos globales: IBaseApi<T>, IPagination<T>, IApiErrorResponse
+                       (hoy: login, splash, close-session, 404, y home/dashboard vacías)
+  interfaces/          Tipos globales: IBaseApi<T>, IPagination<T>, IApiErrorResponse, IUserInfo
   shared/auth/         Sesión, middleware y backendFetch (*.server.ts = solo servidor)
   shared/http/axios.ts Instancias SERVICE / SERVICE_FORMDATA (baseURL '/api')
   shared/routes/       mapRoutes (paths centralizados)
-  shared/components/   Componentes genéricos (ModalCustom, TableCustom, menú lateral, top bar)
-  shared/utils/        notifyToast, getEnv, utilidades de fechas/texto
+  shared/components/   Componentes genéricos (ModalCustom, menú lateral, top bar)
+  shared/utils/        notifyToast, getEnv, utilidades de texto
   store/               Redux: makeStore, slices en reducers/, persist.config.ts
-  styles/              Tailwind 4 + tokens @theme (theme.*.css) + overrides de antd (global.css)
+  styles/              Tailwind 4 + tokens @theme (theme.*.css), overrides de antd (global.css),
+                       theme.ts (colorPrimary de antd leído de --color-primary)
   configs/             MSAL (carga diferida)
 server/                Express de producción (estáticos, proxy de confianza)
 ```
@@ -43,7 +46,6 @@ server/                Express de producción (estáticos, proxy de confianza)
 5. **Dependencias**: no agregues paquetes sin justificarlo. `.npmrc` está endurecido (`ignore-scripts`, `min-release-age=14`, `save-exact`, `allow-git=none`): no lo relajes ni lo saltes con flags; versiones exactas.
 6. **Variables de entorno**: secretos solo en el servidor. Un valor público nuevo se agrega a `EnvConfig` (`app/types/window.d.ts`) y al objeto `env` del loader raíz; se lee con `getEnv()`.
 7. Formato Prettier: **sin `;`, comillas simples**. Imports internos con `~/` (alias de `app/`); dentro de la misma feature, relativos (`../api/...`).
-8. No uses `app/features/workspace/` como referencia: es código heredado de otro proyecto.
 
 ## Reglas detalladas (`.claude/rules/`)
 

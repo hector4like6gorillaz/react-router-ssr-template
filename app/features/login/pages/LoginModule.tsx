@@ -8,8 +8,14 @@ import { Form } from 'react-router'
 import { mapRoutes } from '~/shared/routes/routesMap'
 
 const LoginModule = () => {
-  const { enabled, loading, error, lastEmail, googleButtonRef, loginMicrosoft } =
-    useLogin()
+  const {
+    enabled,
+    loading,
+    error,
+    lastEmail,
+    googleButtonRef,
+    loginMicrosoft,
+  } = useLogin()
 
   const hasSocial = enabled.google || enabled.microsoft
 

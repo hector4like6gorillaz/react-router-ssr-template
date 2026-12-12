@@ -1,11 +1,7 @@
 steps:
   # 1. Construir la imagen usando el Dockerfile de la raíz
   - name: 'gcr.io/cloud-builders/docker'
-    args: [
-      'build',
-      '-t', '$_FRONT_IMAGE_TAG',
-      '.' 
-    ]
+    args: ['build', '-t', '$_FRONT_IMAGE_TAG', '.']
 
   # 2. Subir la imagen al Artifact Registry
   - name: 'gcr.io/cloud-builders/docker'

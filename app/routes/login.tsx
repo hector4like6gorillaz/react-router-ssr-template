@@ -54,7 +54,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   const intent = form.get('intent')
 
   if (!isAuthProvider(intent)) {
-    return data({ error: 'Método de inicio de sesión no válido.' }, { status: 400 })
+    return data(
+      { error: 'Método de inicio de sesión no válido.' },
+      { status: 400 },
+    )
   }
 
   if (!isProviderEnabled(intent)) {
@@ -80,7 +83,10 @@ export async function action({ request, context }: Route.ActionArgs) {
   } else {
     const idToken = readField(form, 'idToken')
     if (!idToken) {
-      return data({ error: 'Falta la credencial del proveedor.' }, { status: 400 })
+      return data(
+        { error: 'Falta la credencial del proveedor.' },
+        { status: 400 },
+      )
     }
     credentials = { provider: intent, idToken }
   }
@@ -88,7 +94,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   try {
     await loginWithCredentials(context, credentials)
   } catch (error) {
-    const email = credentials.provider === 'password' ? credentials.email : undefined
+    const email =
+      credentials.provider === 'password' ? credentials.email : undefined
     if (error instanceof LoginError) {
       return data({ error: error.message, email }, { status: error.status })
     }

@@ -12,7 +12,7 @@ import {
   type AuthTokens,
   type LoginCredentials,
 } from './auth.config.server'
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 import { getClientIp } from './client-ip.server'
 import {
   getSessionHandle,
@@ -277,7 +277,9 @@ export const loginWithCredentials = async (
     tokens.accessToken,
     clientIp,
   )
-  const user = meResponse.ok ? parseMeResponse(await readJson(meResponse)) : null
+  const user = meResponse.ok
+    ? parseMeResponse(await readJson(meResponse))
+    : null
 
   if (!user) {
     throw new LoginError('No se pudo obtener la información del usuario.', 502)
@@ -325,7 +327,9 @@ export const logout = async (context: Context) => {
  *   cierra la sesión porque el backend esté caído).
  * ============================================================ */
 
-export const ensureFreshUser = (context: Context): Promise<IUserInfo | null> => {
+export const ensureFreshUser = (
+  context: Context,
+): Promise<IUserInfo | null> => {
   const handle = getSessionHandle(context)
   if (handle.userCheck) return handle.userCheck
 
@@ -343,7 +347,9 @@ export const ensureFreshUser = (context: Context): Promise<IUserInfo | null> => 
       if (response.status === 401 || handle.destroyed) return null
 
       if (!response.ok) {
-        console.warn(`[auth] /me respondió ${response.status}; se usa el usuario de la cookie`)
+        console.warn(
+          `[auth] /me respondió ${response.status}; se usa el usuario de la cookie`,
+        )
         return cached
       }
 
@@ -356,7 +362,10 @@ export const ensureFreshUser = (context: Context): Promise<IUserInfo | null> => 
       }
       return user
     } catch (error) {
-      console.warn('[auth] /me no disponible; se usa el usuario de la cookie', error)
+      console.warn(
+        '[auth] /me no disponible; se usa el usuario de la cookie',
+        error,
+      )
       return cached
     }
   }

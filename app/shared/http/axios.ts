@@ -24,14 +24,6 @@ const SERVICE = createAxiosInstance()
 const SERVICE_FORMDATA = createAxiosInstance('multipart/form-data')
 
 /**
- * Se conservan los nombres AUTHSERVICE* por compatibilidad: ahora son las
- * mismas instancias, porque la autenticación la agrega el servidor.
- */
-const AUTHSERVICE = SERVICE
-
-const AUTHSERVICE_FORMDATA = SERVICE_FORMDATA
-
-/**
  * 401 desde el BFF = la sesión expiró y el refresh falló (el servidor ya
  * borró la cookie). Se manda al login con navegación completa para que
  * se reinicie el estado en memoria.
@@ -56,4 +48,4 @@ const redirectOnUnauthorized = (service: AxiosInstance) => {
 
 ;[SERVICE, SERVICE_FORMDATA].forEach(redirectOnUnauthorized)
 
-export { SERVICE, AUTHSERVICE, AUTHSERVICE_FORMDATA, SERVICE_FORMDATA }
+export { SERVICE, SERVICE_FORMDATA }

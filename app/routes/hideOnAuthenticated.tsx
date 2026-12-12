@@ -1,7 +1,7 @@
 import { Outlet } from 'react-router'
 import { redirectIfAuthenticatedMiddleware } from '~/shared/auth/auth.middleware.server'
 
-import type { Route } from './+types/hideOnAutenticated'
+import type { Route } from './+types/hideOnAuthenticated'
 
 // Si ya hay sesión, las rutas de invitado (login) redirigen al dashboard.
 export const middleware: Route.MiddlewareFunction[] = [
@@ -10,6 +10,6 @@ export const middleware: Route.MiddlewareFunction[] = [
 
 export const loader = () => null
 
-const HideOnAutenticated = () => <Outlet />
+const HideOnAuthenticated = () => <Outlet />
 
-export default HideOnAutenticated
+export default HideOnAuthenticated

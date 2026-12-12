@@ -40,7 +40,7 @@
  * ============================================================
  */
 
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 import type { AuthProvider } from './auth.types'
 
 export const authEndpoints = {

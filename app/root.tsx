@@ -25,6 +25,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ConfigProvider } from 'antd'
 import { useEffect, useState } from 'react'
 import globalStyles from '~/styles/index.css?url'
+import { PRIMARY_COLOR } from '~/styles/theme'
 import toastifyStyles from 'react-toastify/dist/ReactToastify.css?url'
 //import logoPng from './assets/logos/logo.png'
 
@@ -80,25 +81,8 @@ const serializeEnv = (env: EnvConfig) =>
 export function Layout({ children }: { children: React.ReactNode }) {
   const rootData = useRouteLoaderData<typeof loader>('root')
 
-  useEffect(() => {
-    try {
-      const storedTheme = localStorage.getItem('theme')
-      const systemDark = window.matchMedia(
-        '(prefers-color-scheme: dark)',
-      ).matches
-
-      if (storedTheme === 'dark' || (!storedTheme && systemDark)) {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
-      }
-    } catch (e) {
-      console.error('Error setting theme', e)
-    }
-  }, [])
-
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="es">
       <head>
         <meta charSet="utf-8" />
         {/*
@@ -107,26 +91,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="viewport" content="width=1280" />
         <Meta />
         <Links />
-
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var storedTheme = localStorage.getItem('theme');
-                  var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var d = document.documentElement;
-                  
-                  if (storedTheme === 'dark' || (!storedTheme && systemDark)) {
-                    d.classList.add('dark');
-                  } else {
-                    d.classList.remove('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
       </head>
       <body>
         {children}
@@ -145,8 +109,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-  const PRIMARY_APP_COLOR = '#334155'
-
   // One QueryClient per app instance. Created in state so SSR renders do not
   // share a single module-level client across requests (hydration-safe).
   const [queryClient] = useState(() => new QueryClient())
@@ -159,7 +121,7 @@ export default function App() {
       user: {
         ...initialUserState,
         userInfo: user,
-        isAutenticated: user !== null,
+        isAuthenticated: user !== null,
       },
     }),
   )
@@ -178,8 +140,8 @@ export default function App() {
     <ConfigProvider
       theme={{
         token: {
-          colorPrimary: PRIMARY_APP_COLOR,
-          controlOutline: `${PRIMARY_APP_COLOR}33`,
+          colorPrimary: PRIMARY_COLOR,
+          controlOutline: `${PRIMARY_COLOR}33`,
         },
       }}
     >

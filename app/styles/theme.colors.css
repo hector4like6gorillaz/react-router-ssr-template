@@ -1,4 +1,5 @@
-/*prymary colors ligh theme*/
+/* Colores de marca (tema claro). --color-primary también alimenta el
+   colorPrimary de antd: ver app/styles/theme.ts */
 @theme {
   --color-primary: #4f46e5;
   --color-primary-100: #eef2ff;
@@ -17,26 +18,6 @@
   --color-background: #f8fafc;
   --color-surface: #ffffff;
   --color-text: #0f172a;
-}
-/*prymary colors ligh theme*/
-@theme {
-  --color-primary-d: #2f80ed;
-  --color-primary-d-100: #244c8a;
-  --color-primary-d-200: #1d3e70;
-  --color-primary-d-300: #162f56;
-  --color-primary-d-400: #101f3c;
-  --color-primary-d-500: #0a1021;
-
-  --color-secondary-d: #56ccf2;
-  --color-secondary-d-100: #2faed0;
-  --color-secondary-d-200: #268ba7;
-  --color-secondary-d-300: #1c677e;
-  --color-secondary-d-400: #134355;
-  --color-secondary-d-500: #0a1f2c;
-
-  --color-background-d: #121212;
-  --color-surface-d: #1e1e1e;
-  --color-text-d: #ffffff;
 }
 /*font colors*/
 @theme {
