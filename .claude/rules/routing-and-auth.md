@@ -29,6 +29,7 @@ route('', routeFiles.splash, [
   // Privada: middleware de sesión + layout con menú lateral y barra superior
   route('', routeFiles.private, [
     route('', routeFiles.layout, [
+      route(mapRoutes.home, routeFiles.home),
       route(mapRoutes.dashboard, routeFiles.dashboard),
       route(mapRoutes.users, routeFiles.users), // ← nueva ruta privada
     ]),
@@ -38,7 +39,7 @@ route('', routeFiles.splash, [
 
 - **Privada** (lo normal en una página de la app): dentro de `routeFiles.layout`. `PrivateRoute.tsx` aplica `requireAuthMiddleware` (servidor, antes de cualquier loader hijo: sin cookie o `/me` inválido → `/login`) y su `loader` fuerza que las navegaciones del cliente pasen por el servidor. No repitas la verificación de sesión en la página.
 - **De invitado** (login, recuperar contraseña…): dentro de `routeFiles.hideAuth`.
-- **Pública** sin splash ni layout (como `home`): `route(...)` al nivel superior, antes del bloque `splash`.
+- **Pública** sin splash ni layout (como `close-session` o `auth/redirect`): `route(...)` al nivel superior, antes del bloque `splash`.
 - `route('*', routeFiles.notFound)` va siempre al final.
 
 Módulo de ruta (`app/routes/<nombre>.tsx`): delgado. `meta()`, y si hace falta `loader`/`action`/`middleware`/`headers`; el `default` solo renderiza `<Feature>Module`. Tipos generados: `import type { Route } from './+types/<nombre>'` (los crea `react-router typegen`).
@@ -47,18 +48,17 @@ Módulo de ruta (`app/routes/<nombre>.tsx`): delgado. `meta()`, y si hace falta 
 
 Una ruta privada no aparece sola en el menú:
 
-- `app/shared/components/menu-lateral/LateralMenu.tsx`: agrega un `MenuIcon` (icono de `react-icons`). El ítem activo se deriva de `pathname` (sin estado ni efecto):
+- `app/shared/components/menu-lateral/LateralMenu.tsx`: agrega una entrada a `MENU_ITEMS` (icono de `react-icons`). El ítem activo se calcula con `pathname === path` (sin estado, efecto ni índices):
 
   ```tsx
-  <MenuIcon
-    onClick={() => navigate(mapRoutes.users)}
-    selected={pathname === mapRoutes.users}
-    Icon={FaUsers}
-    label="Usuarios"
-  />
+  const MENU_ITEMS: IMenuItem[] = [
+    { path: mapRoutes.home, label: 'Inicio', Icon: FaHouse },
+    { path: mapRoutes.dashboard, label: 'Dashboard', Icon: FaRegCopy },
+    { path: mapRoutes.users, label: 'Usuarios', Icon: FaUsers }, // ← nueva
+  ]
   ```
 
-- `app/shared/components/top-statusbar/TopStatusBar.tsx`: agrega un `case mapRoutes.users:` al `switch (pathname)` con `title` y `description`.
+- `app/shared/components/top-statusbar/TopStatusBar.tsx`: agrega el título de la ruta al objeto `TITLES` (`[mapRoutes.users]: 'Usuarios'`).
 
 ## Loader/action vs TanStack Query
 

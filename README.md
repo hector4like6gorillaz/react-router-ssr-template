@@ -1,678 +1,203 @@
-# 🚀 Template Empresarial React Router 8
+# Template React Router 8 (SSR + BFF)
 
-Template **production-ready** diseñado para construir **aplicaciones web escalables, seguras y altamente dinámicas** utilizando **React Router 8**, **Vite**, **Redux Toolkit**, **React Query** y **Docker**.
+Template frontend **vacío y listo para empezar**: trae solo la infraestructura (login multi-proveedor, sesión BFF con cookie httpOnly, layout con menú, splash, 404, cierre de sesión, store, cliente HTTP y tema de estilos). No incluye ejemplos de negocio: las convenciones para construir features están en `CLAUDE.md` y `.claude/rules/`.
 
-Esta plantilla está pensada para proyectos empresariales que necesitan:
+## Tabla de contenidos
 
-- Arquitectura escalable
-- Autenticación corporativa (Azure AD)
-- Manejo avanzado de estado
-- Variables de entorno en **runtime**
-- Despliegue en contenedores
-
----
-
-# 📖 Tabla de Contenidos
-
-- [Introducción](#introducción)
-- [Stack Tecnológico](#stack-tecnológico)
-- [Por qué existe este Template](#por-qué-existe-este-template)
-- [Conceptos Clave](#conceptos-clave)
-- [Arquitectura del Proyecto](#arquitectura-del-proyecto)
-- [Estructura de Carpetas](#estructura-de-carpetas)
-- [Variables de Entorno](#variables-de-entorno)
-- [Desarrollo](#desarrollo)
-- [Data Fetching Strategy](#9-data-fetching-strategy)
-- [Authentication](#10-authentication)
-- [State Management](#11-state-management)
-- [Storage Strategy](#12-storage-strategy)
-- [Environment Variables Architecture](#13-environment-variables-architecture)
-- [Runtime Configuration System](#14-runtime-configuration-system)
-- [Styling System](#15-styling-system)
-- [Routing Architecture](#16-routing-architecture)
-- [Security Strategy](#17-security-strategy)
-- [Project Philosophy](#18-project-philosophy)
-- [When to Use This Template](#19-when-to-use-this-template)
-- [Autor](#autor)
+1. [Stack](#1-stack)
+2. [Por qué existe](#2-por-qué-existe)
+3. [Estructura de carpetas](#3-estructura-de-carpetas)
+4. [Desarrollo](#4-desarrollo)
+5. [Variables de entorno](#5-variables-de-entorno)
+6. [Rutas](#6-rutas)
+7. [Datos del servidor (TanStack Query)](#7-datos-del-servidor-tanstack-query)
+8. [Autenticación (BFF + cookie httpOnly, multi-proveedor)](#8-autenticación-bff--cookie-httponly-multi-proveedor)
+9. [Estado y persistencia opt-in](#9-estado-y-persistencia-opt-in)
+10. [Estilos](#10-estilos)
+11. [Seguridad](#11-seguridad)
+12. [Docker](#12-docker)
 
 ---
 
-# Introducción
+## 1. Stack
 
-Este proyecto es un **boilerplate de grado empresarial** diseñado para construir aplicaciones web **escalables, seguras y altamente dinámicas**.
+| Categoría          | Tecnología                                                                 |
+| ------------------ | -------------------------------------------------------------------------- |
+| Framework          | React 19 + React Router 8 (modo framework, SSR)                            |
+| Servidor           | Express 5 propio (`server/`)                                               |
+| Lenguaje           | TypeScript 6                                                               |
+| Build              | Vite 8                                                                     |
+| Datos del servidor | TanStack Query 5 + axios (siempre contra `/api/*`, el BFF)                 |
+| Estado de UI       | Redux Toolkit (en memoria, persistencia opt-in)                            |
+| UI                 | antd 6 + Tailwind CSS 4 + react-icons                                      |
+| Notificaciones     | react-toastify                                                             |
+| Login              | Correo/contraseña, Google Identity Services, Microsoft MSAL                |
+| Sesión             | Cookie httpOnly firmada (`createCookieSessionStorage`)                     |
+| Calidad            | ESLint 10 (typescript-eslint, react-hooks, react-perf, sonarjs) + Prettier |
 
-Está construido sobre **React Router 8** (la evolución del framework Remix) y optimizado para desplegarse en **entornos contenerizados como Docker o Kubernetes**.
+## 2. Por qué existe
 
-El objetivo principal de este template es proporcionar una **estructura sólida** que resuelva problemas comunes en aplicaciones modernas, como:
+Una SPA de Vite inyecta las variables de entorno **en el build**, así que acaba habiendo una imagen Docker por entorno. Aquí el HTML lo renderiza un servidor Node (React Router + Express) que lee `process.env` **en tiempo de ejecución**: una sola imagen sirve para dev, QA y producción (_build once, deploy anywhere_).
 
-- Inyección de variables de entorno en **tiempo de ejecución (Runtime)**
-- Autenticación empresarial con **Azure Active Directory**
-- Manejo avanzado de estado usando **Redux Toolkit y React Query**
-- Arquitectura modular basada en **Feature Based Architecture**
-- Preparación para despliegues en **infraestructura containerizada**
+El mismo servidor hace de **BFF**: guarda los tokens del backend en una cookie httpOnly y reenvía `/api/*` al backend agregando `Authorization: Bearer`. El JavaScript del navegador nunca ve un token.
 
-Este template permite iniciar proyectos empresariales con una **base robusta desde el primer momento**, evitando tener que diseñar toda la arquitectura desde cero.
+Enfoque híbrido: la sesión, la configuración pública y las redirecciones se resuelven en `loader`/`middleware` (servidor); los datos de las pantallas se piden desde el cliente con TanStack Query, así la página se pinta de inmediato aunque el backend tarde (cold starts).
 
-# Stack Tecnológico
+## 3. Estructura de carpetas
 
-Este proyecto utiliza tecnologías modernas del ecosistema de React para garantizar **rendimiento, mantenibilidad y escalabilidad**.
-
-| Categoría          | Tecnología                     |
-| ------------------ | ------------------------------ |
-| Core               | React 19                       |
-| Routing            | React Router v8                |
-| Lenguaje           | TypeScript                     |
-| Build Tool         | Vite v8                        |
-| Estado Global      | Redux Toolkit                  |
-| Estado de Servidor | React Query                    |
-| Estilos            | Tailwind CSS v4                |
-| Componentes UI     | Ant Design                     |
-| Iconos             | React Icons                    |
-| Autenticación      | Azure MSAL                     |
-| Sesión             | Cookie httpOnly (React Router) |
-| Cliente HTTP       | Axios                          |
-| DevOps             | Docker                         |
-| Calidad de Código  | ESLint                         |
-
-### Librerías adicionales
-
-- **driver.js** → Tours interactivos dentro de la aplicación
-- **react-toastify** → Sistema de notificaciones
-
-# Por qué existe este Template
-
-Cuando los proyectos frontend crecen a nivel empresarial, normalmente necesitan ser **contenedorizados con Docker** y posteriormente **orquestados con Kubernetes**.
-
-Sin embargo, el stack tradicional **React + Vite (SPA)** presenta una limitación importante:
-
-Las **variables de entorno se inyectan en tiempo de compilación (build-time)**.
-
-Esto rompe uno de los principios fundamentales de Docker:
-
-> **Build Once, Deploy Anywhere**
-
-En este escenario se termina generando **una imagen distinta por cada entorno**:
-
-- Desarrollo
-- QA
-- Producción
-
-Este template soluciona ese problema integrando:
-
-- **React Router 8**
-- **Servidor personalizado Node + Express**
-
-Esto permite:
-
-- Inyectar variables de entorno **en tiempo de ejecución (runtime)**
-- Usar **una única imagen Docker para todos los entornos**
-- Configurar dinámicamente el frontend al iniciar el contenedor
-
-# Conceptos Clave
-
-Para entender cómo funciona este proyecto es importante conocer los siguientes conceptos.
-
----
-
-## Variables de entorno en Runtime
-
-Las variables de entorno **no se inyectan en build**.
-
-En su lugar, el **servidor Express** lee las variables del sistema y las expone al cliente mediante:
-
-```javascript
-window.ENV // solo valores públicos, inyectado por el loader raíz
+```
+app/
+├── root.tsx                 Layout HTML, loader raíz (/me + window.ENV), providers (antd, Redux, Query, toasts)
+├── routes.ts                Registro de rutas (RouteConfig declarado a mano)
+├── entry.server.tsx         Render SSR y validación de variables al arrancar
+├── routes/                  Módulos de ruta delgados (meta, loader, action, middleware)
+│   ├── _index.tsx           / → redirige a /home
+│   ├── SplashInit.tsx       Layout con splash en carga completa
+│   ├── hideOnAuthenticated.tsx  Rutas de invitado (login)
+│   ├── PrivateRoute.tsx     Middleware de sesión para rutas privadas
+│   ├── MainLayout.tsx       Menú lateral + barra superior
+│   ├── home.tsx, dashboard.tsx, login.tsx, close-session.tsx, 404.tsx
+│   ├── auth-redirect.tsx    Página puente de MSAL v5
+│   └── api.$.ts             BFF: proxy /api/* → API_BASE_URL
+├── features/<feature>/      api/ hooks/ pages/ components/ interfaces/ (solo las que use)
+│   ├── login/               Login multi-proveedor
+│   ├── splash/              Pantalla de carga
+│   ├── close-session/       Despedida y limpieza del estado del cliente
+│   ├── 404/                 Página no encontrada
+│   └── home/, dashboard/    Páginas vacías de bienvenida
+├── interfaces/              Tipos globales: IBaseApi<T>, IPagination<T>, IApiErrorResponse, IUserInfo
+├── shared/
+│   ├── auth/                Sesión, middleware y backendFetch (*.server.ts = solo servidor)
+│   ├── http/axios.ts        SERVICE / SERVICE_FORMDATA (baseURL '/api')
+│   ├── routes/routesMap.ts  mapRoutes (paths centralizados)
+│   ├── components/          ModalCustom, menú lateral, barra superior
+│   ├── hooks/               useHydrated
+│   └── utils/               notifyToast, getEnv, utilidades de texto
+├── store/                   makeStore, slice user, persistencia opt-in
+├── styles/                  Tailwind 4 + tokens @theme, overrides de antd, theme.ts
+├── configs/                 MSAL (carga diferida)
+├── assets/                  Logo, 404.svg, fuentes (Bariol, Aktiv Grotesk Bold)
+└── types/                   window.ENV y Google Identity Services
+server/                      Express de producción (estáticos, trust proxy, /internal)
 ```
 
-Esto permite que la aplicación se configure dinámicamente según el entorno.
+## 4. Desarrollo
 
-Proxy BFF (/api/_)
-El navegador llama a /api/_; la resource route app/routes/api.$.ts reenvía a API_BASE_URL
-(igual en dev y prod, sin CORS) y agrega el Bearer desde la cookie de sesión httpOnly.
-
-Peticiones API Seguras
-Axios (SERVICE / AUTHSERVICE, hoy equivalentes) no maneja tokens: la cookie viaja sola y
-el servidor inyecta Authorization. Un 401 del BFF redirige a /login.
-
----
-
-# Arquitectura del Proyecto
-
-La arquitectura del proyecto sigue un enfoque **híbrido** combinando:
-
-- **SSR (Server Side Rendering)**
-- **Client Side Rendering**
-
-y está estructurada mediante **Feature Based Architecture**.
-
----
-
-## ¿Por qué usar un enfoque híbrido?
-
-Aunque React Router 8 soporta SSR mediante loaders, muchos entornos backend presentan **Cold Starts** (tiempo de arranque cuando el servicio está inactivo).
-
-Si todo el fetching inicial dependiera del SSR, el usuario vería **una pantalla en blanco** mientras el backend se inicia.
-
-Para evitar esto:
-
-- La lógica de llamadas a API se abstrae a **Custom Hooks**
-- Se utiliza **React Query** para manejar el fetching
-- La UI puede renderizarse inmediatamente con **skeleton loaders**
-
----
-
-## Principios Arquitectónicos
-
-### Feature Based Architecture
-
-El código se organiza por **dominio de negocio**, no por tipo de archivo.
-
-Ejemplo de features:
-
-- Login
-- Dashboard
-- Home
-
-Cada feature contiene:
-
-- API
-- Hooks
-- Interfaces
-- Páginas
-
----
-
-### Infraestructura Compartida
-
-Todo lo reutilizable vive en:
-
-/shared
-
-Ejemplos:
-
-- seguridad
-- componentes UI genéricos
-- configuración de Axios
-- utilidades
-
----
-
-### Abstracción de API
-
-Las llamadas al backend se centralizan y se dividen en:
-
-- **services**
-- **queries**
-- **mutations**
-
-# Estructura de Carpetas
-
-El proyecto sigue una arquitectura **modular y escalable**, organizada por **dominio de negocio (features)** y **recursos compartidos (shared)**.
-
-Esto permite que el código crezca de forma ordenada y que cada módulo sea fácil de mantener o extender.
-
----
-
-## Estructura General
+Requisitos: **Node 26** (ver `.nvmrc`; mínimo 22.22) y **npm 11**.
 
 ```bash
-app
-│
-├── assets
-│   ├── fonts
-│   ├── images
-│   └── lotties
-│
-├── features
-│   ├── home
-│   │   ├── api
-│   │   ├── hooks
-│   │   ├── pages
-│   │   └── interfaces
-│   │
-│   ├── dashboard
-│   │   ├── api
-│   │   ├── hooks
-│   │   └── pages
-│
-├── interfaces
-│   ├── errors
-│   └── global
-│
-├── routes
-│   └── rutas basadas en archivos de React Router
-│
-├── shared
-│   ├── components
-│   ├── configs
-│   ├── hooks
-│   ├── http
-│   ├── integrations
-│   ├── storage
-│   └── utils
-│
-├── store
-│   ├── slices
-│   └── index.ts
-│
-├── styles
-│   ├── globals.css
-│   └── theme
-│
-└── root.tsx
+npm ci                   # instala (respeta .npmrc)
+cp env.example .env.dev  # y completa los valores
+npm run dev:dev          # http://localhost:5173 con .env.dev
 ```
 
----
+`.npmrc` aplica `ignore-scripts=true`, `min-release-age=14` (solo versiones publicadas hace 14+ días), `save-exact=true` y `allow-git=none`. No lo relajes.
 
-# Descripción de Carpetas
+| Script                                    | Qué hace                                                               |
+| ----------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`                             | `react-router dev` con `.env`                                          |
+| `npm run dev:<modo>`                      | Igual con `.env.<modo>` (`dev`, `qa`, `prod`, `localdev`, `workspace`) |
+| `npm run typecheck`                       | `react-router typegen && tsc --noEmit`                                 |
+| `npm run lint`                            | `eslint .` (`STRICT_LINT=true npm run lint` para el modo estricto)     |
+| `npm run format` / `npm run format:check` | Prettier (sin `;`, comillas simples)                                   |
+| `npm run build`                           | typegen + tsc + eslint + `react-router build`                          |
+| `npm start` / `npm run start:<modo>`      | Servidor de producción (`server/server.js`) con `.env.<APP_ENV>`       |
 
-## assets
+El modo `workspace` carga `.env.workspace` y lo usa `docker-compose.yml` para correr el frontend junto al stack completo del backend (ver [Docker](#12-docker)).
 
-Contiene todos los recursos estáticos utilizados por la aplicación.
+En desarrollo no hay proxy de Vite: `/api/*` lo atiende la misma resource route (`app/routes/api.$.ts`) que en producción.
 
-```
-assets
-```
+## 5. Variables de entorno
 
-Ejemplos:
-
-- imágenes
-- fuentes
-- animaciones lottie
-- iconos personalizados
-
----
-
-## features
-
-Aquí vive **la lógica de negocio de la aplicación**.
-
-Cada carpeta representa una **feature o módulo funcional del sistema**.
-
-Ejemplos:
-
-- login
-- dashboard
-- home
-- usuarios
-- reportes
-
-Dentro de cada feature pueden existir carpetas como:
-
-```
-api
-hooks
-pages
-interfaces
-constants
-```
-
-Esto permite que cada módulo sea **autosuficiente y desacoplado**.
-
----
-
-## interfaces
-
-Define **tipos globales de TypeScript** utilizados en diferentes partes de la aplicación.
-
-Ejemplos:
-
-- interfaces de errores
-- tipos compartidos
-- estructuras base de respuestas API
-
----
-
-## routes
-
-Contiene las **rutas basadas en archivos** utilizadas por React Router.
-
-Aquí se definen las páginas accesibles por URL.
-
----
-
-## shared
-
-Contiene **infraestructura reutilizable** que puede ser utilizada por múltiples features.
-
-Ejemplos:
-
-```
-shared
-```
-
-### components
-
-Componentes reutilizables globales como:
-
-- tablas
-- modales
-- loaders
-- layouts
-
-### configs
-
-Configuraciones globales del sistema.
-
-Ejemplos:
-
-- variables de entorno
-- configuración de Azure
-- mapas de rutas
-- configuraciones generales
-
-### hooks
-
-Custom hooks reutilizables en diferentes partes de la aplicación.
-
-### http
-
-Configuración del cliente HTTP.
-
-Ejemplo:
-
-- instancias de Axios
-- interceptores
-- manejo de tokens
-
-### integrations
-
-Integraciones externas como:
-
-- autenticación con Azure
-- librerías externas
-
-### auth
-
-Sesión en cookie httpOnly y llamadas servidor → backend (`*.server.ts`, solo servidor).
-
-### utils
-
-Funciones utilitarias compartidas.
-
-Ejemplos:
-
-- formateadores
-- validaciones
-- helpers generales
-
----
-
-## store
-
-Configuración del **estado global de la aplicación** utilizando Redux Toolkit.
-
-Ejemplo:
-
-```
-store
-```
-
-Contiene:
-
-- slices
-- reducers
-- configuración del store
-
----
-
-## styles
-
-Contiene los estilos globales del proyecto.
-
-Ejemplos:
-
-```
-styles
-```
-
-- estilos globales
-- configuración de Tailwind
-- temas visuales
-
----
-
-## root.tsx
-
-Archivo raíz de la aplicación.
-
-Se encarga de:
-
-- inicializar React Router
-- cargar proveedores globales
-- renderizar el layout principal de la aplicación
-
-# Variables de Entorno
-
-Plantilla completa y comentada en `env.example`. Se leen **solo en el servidor** (`process.env`):
+Plantilla comentada en `env.example`. Se leen **solo en el servidor** (`process.env`):
 
 - en desarrollo, `vite.config.ts` carga `.env.<mode>` (`npm run dev:qa` → `.env.qa`);
 - en producción, `server/config/env.js` carga `.env.<APP_ENV>` o `/secrets/.env` (Secret Manager).
 
-Al arrancar, `app/entry.server.tsx` ejecuta `validateServerEnv()` (`app/shared/auth/auth.env.server.ts`) y el proceso termina con un error claro si falta algo. Ver la sección 13.
-
-## Variables requeridas
+Al arrancar, `app/entry.server.tsx` ejecuta `validateServerEnv()` (`app/shared/auth/auth.env.server.ts`) y el proceso termina con un error claro si falta algo.
 
 | Variable                               | Obligatoria                  | Descripción                                                                                                                                                        |
 | -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `API_BASE_URL`                         | sí                           | URL del backend (solo servidor).                                                                                                                                   |
+| `API_BASE_URL`                         | sí                           | URL del backend, sin `/api` (solo servidor).                                                                                                                       |
 | `SESSION_SECRET`                       | sí                           | ≥ 32 caracteres (`openssl rand -base64 32`). El valor de ejemplo se rechaza en producción.                                                                         |
 | `SESSION_MAX_AGE_SECONDS`              | no (7 días)                  | Vida de la cookie de sesión.                                                                                                                                       |
 | `SESSION_COOKIE_SECURE`                | no (`auto`)                  | `auto` = Secure solo en producción; `false` permite probar un build de producción por HTTP en una red local (arranca con warning). **En internet, siempre HTTPS.** |
 | `TRUST_PROXY`                          | no (`1`)                     | Saltos de proxy de confianza para calcular la IP real del cliente (`req.ip`). `0` sin proxy. No usar `true`.                                                       |
-| `AUTH_LOGIN_MODE`                      | no (5)                       | Métodos de login habilitados (1–7, ver sección 10).                                                                                                                |
+| `AUTH_LOGIN_MODE`                      | no (5)                       | Métodos de login habilitados (1–7, ver sección 8).                                                                                                                 |
 | `GOOGLE_CLIENT_ID`                     | si el modo incluye Google    | Client ID OAuth (web).                                                                                                                                             |
 | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`   | si el modo incluye Microsoft | App registration de Entra ID.                                                                                                                                      |
 | `AZURE_REDIRECT_URI`, `AZURE_JWKS_URL` | no                           | Redirect (por defecto `<origen>/auth/redirect`) y authority personalizada.                                                                                         |
-| `ENVIRONMENT`                          | no                           | Público: se expone como `window.ENV.ENVIRONMENT`.                                                                                                                  |
+| `ENVIRONMENT`                          | no                           | Público: nombre del entorno, se expone como `window.ENV.ENVIRONMENT` (`getEnv('ENVIRONMENT')`).                                                                    |
+| `PORT`, `APP_ENV`                      | no                           | Solo `server/server.js`: puerto (5173) y qué `.env.<APP_ENV>` cargar (`dev` por defecto).                                                                          |
 
-# Desarrollo
+Dónde vive cada pieza:
 
-Esta sección explica cómo preparar el entorno local, ejecutar el proyecto y generar builds para producción.
+| Archivo                              | Qué                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `server/config/env.js`               | Producción: carga `.env.<APP_ENV>` o `/secrets/.env` con dotenv y muestra un diagnóstico enmascarado. |
+| `vite.config.ts`                     | Desarrollo: `loadEnv(mode)` y copia a `process.env` para loaders/actions.                             |
+| `app/shared/auth/auth.env.server.ts` | Lectura y **validación** de las variables de auth/sesión.                                             |
+| `app/root.tsx` (`loader`)            | Única puerta hacia el navegador: expone `window.ENV` con valores **públicos** (`ENVIRONMENT`).        |
+| `app/types/window.d.ts`              | Tipo `EnvConfig` de `window.ENV`.                                                                     |
+| `app/shared/utils/get-env.utils.ts`  | `getEnv('ENVIRONMENT')` en el cliente.                                                                |
 
----
+- Los secretos (`SESSION_SECRET`, `API_BASE_URL`, tokens) **nunca** salen del servidor.
+- Para exponer un valor público nuevo: agrégalo a `EnvConfig` y al objeto `env` del loader raíz.
+- La configuración pública de login (métodos habilitados, client IDs) se entrega por el `loader` de `/login`, no por `window.ENV`.
 
-## Prerrequisitos
+## 6. Rutas
 
-Asegúrate de tener instaladas las siguientes herramientas:
+Las rutas se declaran a mano en `app/routes.ts` (no hay file-based routing) y los paths viven en `mapRoutes` (`app/shared/routes/routesMap.ts`):
 
-- **Node.js 26 LTS** (ver `.nvmrc`; mínimo 22.22 por React Router 8)
-- **npm 11** (incluido con Node). El proyecto usa `package-lock.json`; yarn ya no se usa.
-
-Puedes verificar tus versiones con:
-
-```bash
-node -v
-npm -v
+```ts
+export default [
+  index(routeFiles.index), // / → /home
+  route('api/*', routeFiles.api), // BFF
+  route(mapRoutes.msalRedirect, routeFiles.msalRedirect),
+  route(mapRoutes.closeSession, routeFiles.closeSession),
+  route('', routeFiles.splash, [
+    route('', routeFiles.hideAuth, [route(mapRoutes.login, routeFiles.login)]),
+    route('', routeFiles.private, [
+      route('', routeFiles.layout, [
+        route(mapRoutes.home, routeFiles.home),
+        route(mapRoutes.dashboard, routeFiles.dashboard),
+      ]),
+    ]),
+  ]),
+  route('*', routeFiles.notFound), // 404 real
+] satisfies RouteConfig
 ```
 
----
+| Capa                      | Qué hace                                                                                                                                              |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SplashInit.tsx`          | Muestra el splash solo en una carga completa, encima del HTML del SSR, hasta que React hidrata. En navegaciones del cliente no aparece.               |
+| `hideOnAuthenticated.tsx` | Rutas de invitado: con sesión válida redirige a `/dashboard` (middleware de servidor).                                                                |
+| `PrivateRoute.tsx`        | Middleware de servidor antes de cualquier loader hijo: sin cookie o con `/me` inválido (tras intentar refresh) borra la cookie y redirige a `/login`. |
+| `MainLayout.tsx`          | Menú lateral (`LateralMenu`, ítem activo por `pathname`) y barra superior (`TopStatusBar`, título por ruta).                                          |
 
-## Instalación
+Para agregar una página privada: path en `mapRoutes`, archivo en `routeFiles`, `route(...)` dentro de `routeFiles.layout`, entrada en `MENU_ITEMS` de `LateralMenu.tsx` y título en `TITLES` de `TopStatusBar.tsx`. Detalle en `.claude/rules/routing-and-auth.md`.
 
-Clona el repositorio e instala las dependencias del proyecto.
+## 7. Datos del servidor (TanStack Query)
 
-```bash
-npm ci
-```
-
-`.npmrc` aplica por defecto `ignore-scripts=true` y `min-release-age=14` (solo versiones publicadas hace 14+ días). Para agregar una dependencia: `npm install <paquete>` (se guarda con versión exacta).
-
----
-
-## Ejecutar el proyecto en desarrollo
-
-Para iniciar el servidor de desarrollo con **Hot Module Replacement (HMR)**:
-
-```bash
-npm run dev
-```
-
-Una vez iniciado, la aplicación estará disponible en:
+Cada feature consume el backend en capas:
 
 ```
-http://localhost:5173
+api/<dominio>.service.ts     axios (SERVICE) contra /api/v1/...
+api/<dominio>.queries.ts     useQuery
+api/<dominio>.mutations.ts   useMutation
+hooks/useXxx.ts              estado, toasts, onSuccess
+pages/<Feature>Module.tsx    solo pinta
 ```
 
----
+- Respuestas del backend NestJS: `IBaseApi<T>` = `{ data }`; errores: `IApiErrorResponse` = `{ statusCode, message, error, path, requestId }` (`getApiErrorMessage` para el toast).
+- Un 401 del BFF (sesión expirada y refresh fallido) lo maneja el interceptor de `app/shared/http/axios.ts`, que manda a `/login`.
+- Plantillas completas en `.claude/rules/api-tanstack-query.md`.
 
-## Modos de entorno disponibles
-
-El proyecto soporta diferentes configuraciones de entorno utilizando `vite --mode`.
-
-```bash
-npm run dev:dev
-npm run dev:qa
-npm run dev:prod
-npm run dev:localdev
-```
-
-Cada comando carga variables de entorno distintas según el archivo correspondiente:
-
-```
-.env.dev
-.env.qa
-.env.prod
-.env.localdev
-```
-
-Esto permite simular distintos entornos durante el desarrollo.
-
----
-
-## Construcción para producción
-
-Para generar el build optimizado del proyecto:
-
-```bash
-npm run build
-```
-
-Este comando generará la carpeta de salida con los archivos necesarios para producción.
-
----
-
-## Ejecutar el servidor en producción
-
-Después de construir el proyecto, puedes iniciar el servidor de producción con:
-
-```bash
-npm start
-```
-
-El servidor Express cargará el build generado y expondrá la aplicación lista para ser desplegada.
-
----
-
-## Puertos por defecto
-
-| Servicio    | Dirección                   |
-| ----------- | --------------------------- |
-| Frontend    | http://localhost:5173       |
-| API Backend | definido por `API_BASE_URL` |
-
-Durante el desarrollo, el proxy de Vite intercepta automáticamente las peticiones hacia:
-
-```
-/api
-```
-
-y las redirige al backend configurado.
-
-```
-
-```
-
-## 9. Data Fetching Strategy
-
-La estrategia de consumo de datos del proyecto está diseñada para mantener **separación de responsabilidades**, **caché eficiente** y **código mantenible**.
-
-El flujo de peticiones se organiza en tres capas principales:
-
-```
-api → hooks → UI
-```
-
----
-
-### 1. Capa API
-
-Cada **feature** define sus servicios de API dentro de:
-
-```
-features/<feature>/api
-```
-
-Aquí se implementan funciones responsables de realizar peticiones HTTP utilizando **Axios**.
-
-Ejemplo:
-
-```
-features/users/api/getUsers.ts
-features/dashboard/api/getStats.ts
-```
-
-Estas funciones **solo se encargan de llamar al backend**.
-
----
-
-### 2. Capa de Hooks
-
-Las llamadas a la API se consumen mediante **custom hooks** que utilizan **React Query**.
-
-Ubicación:
-
-```
-features/<feature>/hooks
-```
-
-Ejemplo:
-
-```
-features/users/hooks/useUsers.ts
-```
-
-Los hooks manejan:
-
-- caching
-- re-fetching automático
-- loading states
-- error states
-
-Esto permite que los componentes UI se mantengan **simples y declarativos**.
-
----
-
-### 3. Uso en la UI
-
-Los componentes o páginas simplemente consumen el hook:
-
-```tsx
-const { data, isLoading, error } = useUsers()
-```
-
-Esto elimina la necesidad de manejar manualmente:
-
-- estados de loading
-- manejo de errores
-- sincronización de datos
-
----
-
-### Beneficios de esta estrategia
-
-- Separación clara entre **infraestructura y UI**
-- Caché automática gracias a **React Query**
-- Fácil reutilización de lógica de datos
-- Código más limpio y predecible
-
----
-
-# 10. Authentication (BFF + cookie httpOnly, multi-proveedor)
+## 8. Autenticación (BFF + cookie httpOnly, multi-proveedor)
 
 Tres métodos de login, todos resueltos **en el servidor de React Router** (patrón BFF). El JavaScript del navegador **nunca ve** el access/refresh token del backend: viven en la cookie `__session` (httpOnly, `secure` en producción, `sameSite=lax`, firmada).
 
-## Métodos habilitados: `AUTH_LOGIN_MODE`
+### Métodos habilitados: `AUTH_LOGIN_MODE`
 
 | Valor | Métodos                                                  |
 | ----- | -------------------------------------------------------- |
@@ -690,7 +215,7 @@ Tres métodos de login, todos resueltos **en el servidor de React Router** (patr
 - `GOOGLE_CLIENT_ID` y `AZURE_*` solo son obligatorias si su proveedor está habilitado.
 - El script de Google y la librería MSAL **solo se cargan si su proveedor está habilitado** (MSAL con `import()` dinámico).
 
-## Flujo
+### Flujo
 
 ```
 Correo:    <Form method="post" action="/login"> intent=password, email, password
@@ -712,7 +237,7 @@ Request:   Navegador → /api/* (cookie viaja sola) → app/routes/api.$.ts
 Logout:    <Form method="post" action="/close-session"> → POST /v1/auth/logout → borra cookie
 ```
 
-## IP real del cliente hacia el backend
+### IP real del cliente hacia el backend
 
 Como todo pasa por el BFF, el backend vería una sola IP. Por eso cada llamada servidor → backend (`backendFetch`, login, refresh, logout, `/me` y el proxy `/api/*`) envía `X-Forwarded-For: <IP del cliente>`:
 
@@ -721,7 +246,7 @@ Como todo pasa por el BFF, el backend vería una sola IP. Por eso cada llamada s
 - **Dev (`react-router dev`)**: no hay Express; un plugin de `vite.config.ts` copia la IP del socket (`req.socket.remoteAddress`) a un header interno que sobrescribe cualquier valor del cliente. Solo se lee si el contexto no trae IP y `NODE_ENV !== 'production'`. En dev no hay proxy delante, así que es la IP real (normalmente `127.0.0.1`/`::1`).
 - El backend debe confiar en `X-Forwarded-For` **solo** cuando la petición viene del BFF (p. ej. `trust proxy` de 1 salto en NestJS/Express y backend no expuesto a internet).
 
-## Contrato asumido con el backend
+### Contrato asumido con el backend
 
 Centralizado en `app/shared/auth/auth.config.server.ts` (único archivo a ajustar):
 
@@ -736,7 +261,7 @@ Centralizado en `app/shared/auth/auth.config.server.ts` (único archivo a ajusta
 
 El backend debe **verificar** los ID tokens (firma con las JWKS del proveedor, `aud` = client ID, `iss`, `exp`; en Google además `email_verified`).
 
-## Piezas
+### Piezas
 
 | Archivo                                       | Responsabilidad                                                                       |
 | --------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -763,7 +288,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 }
 ```
 
-## Configurar Google (Google Cloud Console)
+### Configurar Google (Google Cloud Console)
 
 1. Crea o elige un proyecto en <https://console.cloud.google.com/>.
 2. **APIs y servicios → Pantalla de consentimiento de OAuth** (Google Auth Platform → Branding/Audience): tipo _Externo_ (o _Interno_ si es Workspace), nombre de la app, correo de soporte, dominios autorizados. Mientras esté en _Testing_, agrega usuarios de prueba.
@@ -773,7 +298,7 @@ export async function loader({ context }: Route.LoaderArgs) {
 6. El backend debe validar el ID token con ese mismo Client ID como audiencia.
 7. Si agregas una CSP: `script-src https://accounts.google.com/gsi/client`, `frame-src https://accounts.google.com/gsi/`, `connect-src https://accounts.google.com/gsi/`, `style-src https://accounts.google.com/gsi/style`; y si usas `Cross-Origin-Opener-Policy`, debe ser `same-origin-allow-popups`.
 
-## Configurar Microsoft (Entra ID)
+### Configurar Microsoft (Entra ID)
 
 1. <https://entra.microsoft.com/> → **Identity → Applications → App registrations → New registration**.
 2. _Supported account types_: solo tu tenant (single tenant) o multitenant según el caso.
@@ -782,279 +307,44 @@ export async function loader({ context }: Route.LoaderArgs) {
 5. _API permissions_: `openid`, `profile`, `email` (Microsoft Graph, delegados) — ya vienen por defecto con `User.Read`.
 6. No se usa client secret en el front. El backend valida el ID token (JWKS de `https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`, `aud` = client ID, `iss` del tenant).
 
----
+## 9. Estado y persistencia opt-in
 
-# 11. State Management
+| Tipo de estado     | Herramienta                                  | Ejemplos                   |
+| ------------------ | -------------------------------------------- | -------------------------- |
+| Datos del servidor | **TanStack Query** (vía `/api/*`) o `loader` | listas, detalle, catálogos |
+| Sesión / usuario   | `loader` raíz → **Redux** (`user`)           | nombre, rol (nunca tokens) |
+| UI / cliente       | **Redux Toolkit** (slices que agregues)      | menú colapsado, filtros    |
 
-| Tipo de estado     | Herramienta                                  | Ejemplos                        |
-| ------------------ | -------------------------------------------- | ------------------------------- |
-| Datos del servidor | **TanStack Query** (vía `/api/*`) o `loader` | listas, detalle, catálogos      |
-| Sesión / usuario   | `loader` raíz → **Redux** (`user`)           | nombre, rol (nunca tokens)      |
-| UI / cliente       | **Redux Toolkit**                            | menú colapsado, filtros locales |
+El store se crea **uno por petición SSR / por pestaña** (`makeStore` en `app/store/index.ts`), nunca como singleton de módulo, para no mezclar usuarios en el servidor. Hooks tipados: `useAppSelector`, `useAppDispatch`. Hoy solo existe el slice `user`.
 
-El store se crea **uno por petición SSR / por pestaña** (`makeStore` en `app/store/index.ts`), nunca como singleton de módulo, para no mezclar usuarios en el servidor. Hooks tipados: `useAppSelector`, `useAppDispatch`.
-
----
-
-# 12. Storage Strategy (persistencia opt-in)
-
-Por defecto **nada** se guarda en el navegador: Redux vive en memoria. Los tokens están en la cookie httpOnly.
-
-## Cómo marcar algo como persistente
-
-Edita **solo** `app/store/persist.config.ts`:
+Por defecto **nada** se guarda en el navegador. Para persistir, edita **solo** `persistWhitelist` en `app/store/persist.config.ts`:
 
 ```ts
 export const persistWhitelist: Whitelist = {
-  navigation: ['collapseDesktop'], // solo esas claves del slice
-  // counter: true,                // o el slice completo
+  ui: ['sidebarCollapsed'], // solo esas claves del slice
+  // filters: true,         // o el slice completo
 }
 ```
 
-- Se guarda en `localStorage` bajo `app-state:v<PERSIST_VERSION>` (con `try/catch`; si el storage no está disponible simplemente no persiste).
-- Si cambias la forma de lo persistido, **sube `PERSIST_VERSION`**: las versiones anteriores se borran.
-- **Guarda anti-secretos**: aunque estén en la lista, se descartan (con error en consola) las claves cuyo nombre contenga `token`, `secret`, `password`, `jwt`, `session`, `cookie`, `credential`, `authorization` o `apiKey`, y cualquier valor con forma de JWT. Lo leído del storage también se vuelve a filtrar.
-- **Rehidratación**: ocurre en el cliente _después_ de hidratar (`useEffect` en `app/root.tsx`), así el HTML del SSR y el primer render coinciden (sin errores de hidratación). Consecuencia: un valor persistido se aplica un instante después del primer pintado.
-- Al cerrar sesión se borra el estado persistido.
-- Mecanismo: `app/store/persistence.ts` (propio, ~200 líneas, sin redux-persist).
-
-Preferencias no sensibles fuera de Redux (p. ej. `theme`) pueden seguir en `localStorage` directo.
-
----
-
-## 13. Environment Variables Architecture
-
-| Dónde                                | Qué                                                                                                   |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `env.example`                        | Plantilla comentada de todas las variables.                                                           |
-| `server/config/env.js`               | Producción: carga `.env.<APP_ENV>` o `/secrets/.env` con dotenv y muestra un diagnóstico enmascarado. |
-| `vite.config.ts`                     | Desarrollo: `loadEnv(mode)` y copia a `process.env` para loaders/actions.                             |
-| `app/shared/auth/auth.env.server.ts` | Lectura y **validación** de las variables de auth/sesión (`validateServerEnv`).                       |
-| `app/root.tsx` (`loader`)            | Única puerta hacia el navegador: expone `window.ENV` con valores **públicos** (`ENVIRONMENT`).        |
-| `app/types/window.d.ts`              | Tipo `EnvConfig` de `window.ENV`.                                                                     |
-| `app/shared/utils/get-env.utils.ts`  | `getEnv('ENVIRONMENT')` en el cliente.                                                                |
-
-Reglas:
-
-- Los secretos (`SESSION_SECRET`, `API_BASE_URL`, tokens) **nunca** salen del servidor.
-- Para exponer un valor público nuevo: agrégalo a `EnvConfig` y al objeto `env` del loader raíz.
-- La configuración pública de login (métodos habilitados, client IDs de Google/Microsoft) se entrega por el `loader` de `/login`, no por `window.ENV`.
-- Validación al arrancar: en producción `server/server.js` importa el build al iniciar y `entry.server.tsx` valida; si algo está mal, el proceso termina con un mensaje claro. En dev se valida al cargar el primer request.
-
----
-
-## 14. Runtime Configuration System
-
-Las variables se leen en **tiempo de ejecución** (servidor Node + Express), no en el build: una sola imagen Docker sirve para todos los entornos (_build once, deploy anywhere_).
-
-```
-Docker / Secret Manager → process.env → loaders (servidor) → window.ENV (solo valores públicos)
-```
-
----
-
-## 15. Styling System
-
-El sistema de estilos del proyecto está construido utilizando **Tailwind CSS v4**, la versión más reciente del framework.
-
-A diferencia de versiones anteriores, **Tailwind v4 elimina la necesidad de un archivo `tailwind.config.js` tradicional**, simplificando considerablemente la configuración.
-
----
-
-### Ubicación de estilos
-
-Los estilos del proyecto se organizan dentro de:
-
-```id="style1"
-app/styles
-```
-
-Ejemplo de estructura:
-
-```id="style2"
-styles
-├ globals.css
-├ theme
-└ utilities
-```
-
----
-
-### Filosofía de estilos
-
-El proyecto sigue un enfoque basado en:
-
-- **utility-first styling**
-- componentes reutilizables
-- consistencia visual
-
-Los estilos globales definen:
-
-- colores base
-- tipografía
-- layouts
-- variables visuales del sistema
-
----
-
-### Sistema de colores
-
-Los colores principales del proyecto se definen dentro de los archivos de estilos del sistema.
-
-Esto permite centralizar la identidad visual y reutilizar los valores en toda la aplicación.
-
-Ejemplos típicos:
-
-- colores primarios
-- colores secundarios
-- estados de UI (success, warning, error)
-
----
-
-### Integración con componentes
-
-Los componentes utilizan clases Tailwind directamente en JSX.
-
-Ejemplo:
-
-```tsx id="style3"
-<button className="bg-primary text-white px-4 py-2 rounded">Guardar</button>
-```
-
-Esto permite crear interfaces de usuario de forma rápida y consistente.
-
----
-
-### Arquitectura de estilos
-
-El sistema de estilos se divide en tres niveles:
-
-```id="style4"
-global styles
-component styles
-feature styles
-```
-
-Esto permite mantener un balance entre:
-
-- reutilización
-- encapsulamiento
-- consistencia visual
-
-## 16. Routing Architecture
-
-El proyecto utiliza **React Router 8** con un enfoque de **File-Based Routing combinado con Route Configuration**.
-
-Esto permite mantener una estructura de rutas **declarativa, modular y fácil de mantener**.
-
----
-
-### Definición de rutas
-
-Las rutas se definen mediante `RouteConfig` en un archivo central que utiliza las utilidades de:
-
-```ts id="route1"
-@react-router/dev/routes
-```
-
-Ejemplo simplificado del sistema de rutas:
-
-```ts id="route2"
-import { type RouteConfig, index, route } from '@react-router/dev/routes'
-
-export default [
-  index('routes/_index.tsx'),
-
-  route('close-session', 'routes/close-session.tsx'),
-  route('home', 'routes/home.tsx'),
-
-  route('', 'routes/SplashInit.tsx', [
-    route('', 'routes/hideOnAutenticated.tsx', [
-      route('login', 'routes/login.tsx'),
-    ]),
-    route('', 'routes/PrivateRoute.tsx', [
-      route('', 'routes/MainLayout.tsx', [
-        route('dashboard', 'routes/dashboard.tsx'),
-      ]),
-    ]),
-  ]),
-
-  route('*', 'routes/404.tsx'),
-]
-```
-
----
-
-### Capas del sistema de rutas
-
-El sistema de navegación está organizado en varias capas que controlan el acceso y la inicialización de la aplicación.
-
----
-
-#### SplashInit
-
-Layout que muestra el splash (`SplashModule`) **solo en una carga completa**, encima del HTML ya renderizado por el servidor, hasta que React termina de hidratar; luego se desvanece. El usuario ya llega confirmado: el loader raíz valida `/me` antes de enviar el HTML. En navegaciones del cliente no aparece (la revalidación de `/me` va por `shouldRevalidate` del root).
-
----
-
-#### hideOnAutenticated
-
-Este guard evita que usuarios autenticados accedan a páginas públicas como:
-
-```id="route3"
-login
-registro
-recuperación de contraseña
-```
-
-Si el usuario ya está autenticado, se redirige automáticamente al dashboard (middleware de servidor).
-
----
-
-#### PrivateRoute
-
-Este guard protege rutas privadas del sistema.
-
-Middleware de servidor (corre antes que los loaders hijos):
-
-1. Verifica que la cookie de sesión tenga tokens.
-2. Confirma el usuario con `/me` (refresca el token si hace falta).
-3. Si falla, borra la cookie y redirige al login.
-
----
-
-#### MainLayout
-
-Define el layout principal de la aplicación autenticada.
-
-Aquí se renderizan componentes comunes como:
-
-- sidebar
-- navbar
-- contenedores principales
-- breadcrumbs
-
-Las páginas internas se renderizan dentro del layout mediante `Outlet`.
-
----
-
-### Rutas centralizadas
-
-Las rutas también pueden definirse mediante un mapa centralizado:
-
-```id="route4"
-shared/routes/routesMap
-```
-
-Esto permite:
-
-- evitar rutas hardcodeadas
-- reutilizar paths
-- mantener consistencia en toda la aplicación.
-
----
-
-## 17. Security Strategy
+- Se guarda en `localStorage` bajo `app-state:v<PERSIST_VERSION>`. Si cambias la forma de lo persistido, **sube `PERSIST_VERSION`**: las versiones anteriores se borran.
+- **Guarda anti-secretos**: se descartan (con error en consola) las claves cuyo nombre contenga `token`, `secret`, `password`, `jwt`, `session`, `cookie`, `credential`, `authorization` o `apiKey`, y cualquier valor con forma de JWT. Lo leído del storage también se vuelve a filtrar.
+- **Rehidratación** en el cliente _después_ de hidratar (`useEffect` en `app/root.tsx`): el HTML del SSR y el primer render coinciden.
+- Al cerrar sesión se borra el estado persistido (`useCloseSession`).
+- Mecanismo propio en `app/store/persistence.ts` (sin redux-persist).
+
+## 10. Estilos
+
+- **Tailwind 4** (sin `tailwind.config.js`): los tokens se declaran con `@theme` en `app/styles/theme.*.css` (colores, breakpoints `tablet`/`desktop`/`ultrawide`, espaciados, fuentes, sombra) e `index.css` los importa.
+- **antd 6** para controles; su tema se configura en el `ConfigProvider` de `root.tsx`.
+- **Color de marca, una sola fuente de verdad**: `--color-primary` en `app/styles/theme.colors.css`. `app/styles/theme.ts` lo lee (import `?raw`) y lo pasa a antd como `colorPrimary`, así `bg-primary` de Tailwind y los componentes de antd usan el mismo valor. Para cambiar el color, edita solo ese token (en `#hex`).
+- `app/styles/global.css`: reset, `@font-face`, scrollbar y overrides globales de `.ant-*`.
+- Fuente global: Bariol. `font-AktivBold` se usa en el título de la barra superior.
+- Solo tema claro (no hay modo oscuro).
+- Layout de escritorio: `<meta name="viewport" content="width=1280">`.
+
+Convenciones en `.claude/rules/ui-styles.md`.
+
+## 11. Seguridad
 
 - **Tokens fuera del navegador**: cookie httpOnly firmada; el Bearer lo agrega el servidor (BFF).
 - **Cookie Secure**: `SESSION_COOKIE_SECURE=auto` (Secure en producción). `false` solo para pruebas por HTTP en red local; en internet, siempre HTTPS.
@@ -1064,159 +354,12 @@ Esto permite:
 - **Cookie de sesión nunca se reenvía al backend** (lista blanca de headers en el proxy).
 - **Cadena de suministro**: `.npmrc` con `ignore-scripts=true`, `min-release-age=14`, `save-exact=true`, `allow-git=none`; `package-lock.json` versionado; `npm ci` en Docker.
 
----
+## 12. Docker
 
-## 18. Project Philosophy
-
-Este template fue creado con el objetivo de servir como **base sólida para aplicaciones empresariales modernas**.
-
-Muchos proyectos frontend comienzan con una arquitectura simple, pero cuando el proyecto crece aparecen problemas como:
-
-- desorganización del código
-- manejo complejo del estado
-- problemas con variables de entorno
-- dificultades en despliegues containerizados
-- lógica de autenticación duplicada
-
-Este template busca resolver estos problemas desde el inicio.
-
----
-
-### Principios del proyecto
-
-El diseño del template se basa en varios principios fundamentales.
-
----
-
-#### Escalabilidad
-
-La arquitectura basada en **features** permite que el proyecto crezca sin perder organización.
-
-Cada módulo puede evolucionar de forma independiente.
-
----
-
-#### Separación de responsabilidades
-
-El código está dividido claramente entre:
-
-```id="phil1"
-features
-shared
-store
-styles
-routes
-```
-
-Esto permite mantener un código limpio y fácil de mantener.
-
----
-
-#### Reutilización
-
-Las funcionalidades compartidas se centralizan dentro de:
-
-```id="phil2"
-shared
-```
-
-Esto evita duplicación de código y facilita la reutilización entre módulos.
-
----
-
-#### Preparado para producción
-
-El proyecto está diseñado pensando en entornos empresariales que utilizan:
-
-- Docker
-- CI/CD
-- infraestructura cloud
-
-Por esta razón se implementa un sistema de **runtime configuration** para manejar variables de entorno dinámicas.
-
----
-
-#### Seguridad
-
-La arquitectura incluye desde el inicio:
-
-- autenticación empresarial
-- protección de rutas
-- almacenamiento cifrado
-- interceptores HTTP
-
----
-
-### Objetivo final
-
-El objetivo de este template es proporcionar una base que permita a los equipos de desarrollo enfocarse en **la lógica del negocio**, sin tener que reconstruir una arquitectura compleja en cada nuevo proyecto.
-
-## 19. When to Use This Template
-
-Este template está diseñado principalmente para **aplicaciones empresariales modernas** que requieren una arquitectura robusta desde el inicio.
-
-No está pensado para proyectos pequeños o prototipos simples, sino para sistemas que pueden **crecer rápidamente en complejidad y escala**.
-
----
-
-### Casos de uso ideales
-
-Este template es una buena opción cuando el proyecto necesita:
-
-- autenticación corporativa (Azure AD, SSO, etc.)
-- arquitectura escalable basada en módulos
-- manejo avanzado de estado
-- integración con APIs complejas
-- despliegue en contenedores
-- integración con pipelines CI/CD
-- aplicaciones con múltiples dashboards o paneles administrativos
-
-Ejemplos de aplicaciones donde este template funciona muy bien:
-
-```id="usecases1"
-- dashboards empresariales
-- sistemas administrativos internos
-- plataformas SaaS
-- paneles de control para microservicios
-- aplicaciones corporativas con autenticación SSO
-```
-
----
-
-### Cuándo NO usar este template
-
-Este template puede ser excesivo para proyectos muy simples como:
-
-```id="usecases2"
-- landing pages
-- sitios informativos
-- prototipos rápidos
-- aplicaciones pequeñas sin autenticación
-```
-
-En esos casos una aplicación **React SPA simple** puede ser suficiente.
-
----
-
-### Filosofía de uso
-
-La idea detrás de este proyecto es proporcionar una base que permita que un sistema:
-
-```id="usecases3"
-empiece pequeño
-pero pueda escalar sin necesidad de reescribir la arquitectura
-```
-
-Esto reduce significativamente la deuda técnica a largo plazo.
-
----
+- `Dockerfile`: build multi-etapa (`npm ci --ignore-scripts`, build, imagen final solo con dependencias de producción, usuario `node`, `CMD ["node", "server/server.js"]`). Las variables se inyectan al arrancar el contenedor (o con `/secrets/.env`).
+- `docker-compose.yml`: levanta solo el frontend con `APP_ENV=workspace` y `.env.workspace`, pensado para unirse al compose del stack completo del backend. Dentro de esa red, `API_BASE_URL` apunta al servicio del backend (p. ej. `http://backend:8080`).
+- `cloudbuild.yaml`: construye y sube la imagen (`_FRONT_IMAGE_TAG`).
 
 ## Autor
 
-Configurado y desarrollado por:
-
-**Héctor B**
-
-Este template fue construido con el objetivo de servir como una **base sólida para proyectos frontend empresariales**, integrando buenas prácticas de arquitectura, seguridad y escalabilidad desde el inicio.
-
----
+Configurado y desarrollado por **Héctor B**.

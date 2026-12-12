@@ -2,6 +2,7 @@
 paths:
   - 'app/**/*.tsx'
   - 'app/styles/**/*.css'
+  - 'app/styles/**/*.ts'
 ---
 
 # UI y estilos
@@ -14,16 +15,17 @@ paths:
 | **Tailwind 4** (clases en JSX)             | Layout, espaciado, tipografía, colores y estados. Es la forma por defecto de dar estilo.                                                                                                |
 | **CSS de tema** (`app/styles/theme.*.css`) | Tokens con `@theme` que generan utilidades Tailwind.                                                                                                                                    |
 | `app/styles/global.css`                    | Reset, fuentes, scrollbar y overrides globales de clases `.ant-*`. Solo para cambios que apliquen a toda la app.                                                                        |
-| `react-icons`                              | Iconos (`react-icons/fi`, `fa6`, `io5`, `ai`, `lu`).                                                                                                                                    |
+| `react-icons`                              | Iconos (`react-icons/fa6`, `ai`, …).                                                                                                                                                    |
 
 No hay CSS por componente ni CSS Modules: no crees archivos `.css` nuevos para una pantalla; usa clases Tailwind. Tailwind 4 no tiene `tailwind.config.js`: los tokens se declaran en `@theme` dentro de `app/styles/`, y `index.css` los importa.
 
 ## Tokens del tema (prefiere estos a colores sueltos)
 
 - Colores (`theme.colors.css`): `primary`, `primary-100…500`, `secondary`, `secondary-100…500`, `background`, `surface`, `text`, `black-100…500` (grises de texto/bordes), `warning-green|red|yellow[-80|-40|-300]`. Ej.: `bg-primary`, `text-text`, `text-black-300`, `border-black-100`, `bg-background`.
+- `--color-primary` es la **única fuente de verdad** del color de marca: `app/styles/theme.ts` lo lee de `theme.colors.css` (`?raw`) y `root.tsx` lo pasa a antd como `colorPrimary`. Para cambiar el color, edita solo el token en `theme.colors.css` (en formato `#hex`, que es lo que antd necesita para derivar hover/active).
 - Breakpoints (`theme.media.css`): `tablet:` (600px), `desktop:` (1200px), `ultrawide:` (1920px). Ej.: `grid-cols-1 tablet:grid-cols-2 desktop:grid-cols-3`.
 - Espaciado (`theme.spacing.css`): `spacing-0.5-r`, `spacing-1-r`, `spacing-1.5-r`, `spacing-2-r` (ej. `px-spacing-2-r`).
-- Fuentes (`theme.font.css`): `font-AktivBold`, `font-BariolRegular`… (la fuente global es Bariol).
+- Fuentes (`theme.font.css`): `font-BariolRegular`, `font-BariolBold`, `font-AktivBold` (la fuente global es Bariol; `font-AktivBold!` se usa en el título de la barra superior).
 - Sombra: `shadow-button`.
 - Si necesitas un color nuevo de marca, agrégalo como token en `theme.colors.css`, no como `bg-[#hex]` repetido.
 
@@ -43,7 +45,7 @@ No hay CSS por componente ni CSS Modules: no crees archivos `.css` nuevos para u
   ```
 
 - Modales: `ModalCustom` (`~/shared/components/custom-modal/ModalCustom`), que renderiza tu contenido sin el chrome de antd; tú pones fondo y bordes con Tailwind.
-- Tablas: `Table` de antd con columnas desde un hook `useXxxColumns` (`TableProps<T>['columns']` en `useMemo`). `TableCustom` existe en `shared/components/custom-table/` (envoltorio con estados vacío/cargando) pero aún no se usa.
+- Tablas: `Table` de antd con columnas desde un hook `useXxxColumns` (`TableProps<T>['columns']` en `useMemo`).
 - Carga: prop `loading` de antd (`Button`, `Table`) o `Spin`.
 
 ## Toasts
@@ -56,4 +58,4 @@ No hay CSS por componente ni CSS Modules: no crees archivos `.css` nuevos para u
 - La página no tiene lógica: desestructura lo que devuelve `use<Feature>()` y pinta.
 - Formato: sin `;`, comillas simples en TS (en JSX los atributos van con comillas dobles, como hace Prettier).
 - La app usa `<meta name="viewport" content="width=1280">` (layout de escritorio). No asumas diseño móvil salvo que se pida.
-- Modo oscuro: no está terminado. `root.tsx` pone la clase `dark` en `<html>` y hay tokens `*-d`, pero no hay `@custom-variant dark` (en Tailwind 4 `dark:` sigue a `prefers-color-scheme`, no a la clase) y las páginas no tienen estilos oscuros. No lo des por soportado ni agregues `dark:` sin que se pida.
+- Modo oscuro: **no hay**. Solo existe el tema claro. Si se pide, hay que hacerlo completo: `@custom-variant dark` en `index.css` (si se controla con clase), tokens oscuros en `theme.colors.css`, `theme.algorithm: theme.darkAlgorithm` de antd y estilos `dark:` en cada pantalla. No agregues `dark:` sueltos.
