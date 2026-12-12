@@ -1,32 +1,9 @@
 import { Spin } from 'antd'
-import { useEffect } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import logo from '~/assets/logos/remix.png'
-import useCommonFunctions from '~/shared/hooks/useCommonFunctions'
-import { mapRoutes } from '~/shared/routes/routesMap'
-import { useAppDispatch } from '~/store'
-import { setUserInfo } from '~/store/reducers/userSlice'
-import { persistConfig } from '~/store/persist.config'
-import { clearPersistedState } from '~/store/persistence'
+import useCloseSession from './hooks/useCloseSession'
 
 const CloseSessionModule = () => {
-  const dispatch = useAppDispatch()
-  const queryClient = useQueryClient()
-
-  useCommonFunctions({
-    redirect: true,
-    path: mapRoutes.login,
-    delay: 2500,
-  })
-
-  // La cookie ya la borró la action del servidor; aquí solo se limpia el
-  // estado en memoria del cliente (Redux y caché de TanStack Query).
-  useEffect(() => {
-    dispatch(setUserInfo(null))
-    queryClient.clear()
-    // El estado persistido (opt-in) es por navegador, no por usuario.
-    clearPersistedState(persistConfig)
-  }, [dispatch, queryClient])
+  useCloseSession()
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-linear-to-br from-background to-primary-100">

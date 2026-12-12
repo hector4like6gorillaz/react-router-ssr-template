@@ -30,27 +30,6 @@ body {
     url('../assets/fonts/aktiv-grotesk/AktivGrotesk_Bd.ttf') format('TrueType');
   font-weight: 700;
 }
-@font-face {
-  font-family: 'AktivBoldItalic';
-  src:
-    local('AktivBoldItalic'),
-    url('../assets/fonts/aktiv-grotesk/AktivGrotesk_BdIt.ttf') format('TrueType');
-  font-weight: 700;
-}
-@font-face {
-  font-family: 'AktivItalic';
-  src:
-    local('AktivItalic'),
-    url('../assets/fonts/aktiv-grotesk/AktivGrotesk_It.ttf') format('TrueType');
-  font-weight: 700;
-}
-@font-face {
-  font-family: 'AktivRegular';
-  src:
-    local('AktivRegular'),
-    url('../assets/fonts/aktiv-grotesk/AktivGrotesk_Rg.ttf') format('TrueType');
-  font-weight: 700;
-}
 
 * {
   font-family: 'BariolRegular' !important;

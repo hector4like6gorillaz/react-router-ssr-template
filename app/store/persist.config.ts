@@ -9,7 +9,7 @@ import type { RootState } from './index'
  * Por defecto TODO el estado de Redux vive solo en memoria.
  * Para persistir algo en localStorage, agrégalo aquí:
  *
- *   navigation: ['collapseDesktop'],   // solo esas claves del slice
+ *   ui: ['sidebarCollapsed'],          // solo esas claves del slice
  *   miSlice: true,                     // el slice completo
  *
  * Reglas:
