@@ -14,28 +14,26 @@ Esta plantilla está pensada para proyectos empresariales que necesitan:
 
 # 📖 Tabla de Contenidos
 
-* [Introducción](#introducción)
-* [Stack Tecnológico](#stack-tecnológico)
-* [Por qué existe este Template](#por-qué-existe-este-template)
-* [Conceptos Clave](#conceptos-clave)
-* [Arquitectura del Proyecto](#arquitectura-del-proyecto)
-* [Estructura de Carpetas](#estructura-de-carpetas)
-* [Variables de Entorno](#variables-de-entorno)
-* [Desarrollo](#desarrollo)
-* [Data Fetching Strategy](#9-data-fetching-strategy)
-* [Authentication](#10-authentication)
-* [State Management](#11-state-management)
-* [Storage Strategy](#12-storage-strategy)
-* [Environment Variables Architecture](#13-environment-variables-architecture)
-* [Runtime Configuration System](#14-runtime-configuration-system)
-* [Styling System](#15-styling-system)
-* [Routing Architecture](#16-routing-architecture)
-* [Security Strategy](#17-security-strategy)
-* [Project Philosophy](#18-project-philosophy)
-* [When to Use This Template](#19-when-to-use-this-template)
-* [Autor](#autor)
-
-
+- [Introducción](#introducción)
+- [Stack Tecnológico](#stack-tecnológico)
+- [Por qué existe este Template](#por-qué-existe-este-template)
+- [Conceptos Clave](#conceptos-clave)
+- [Arquitectura del Proyecto](#arquitectura-del-proyecto)
+- [Estructura de Carpetas](#estructura-de-carpetas)
+- [Variables de Entorno](#variables-de-entorno)
+- [Desarrollo](#desarrollo)
+- [Data Fetching Strategy](#9-data-fetching-strategy)
+- [Authentication](#10-authentication)
+- [State Management](#11-state-management)
+- [Storage Strategy](#12-storage-strategy)
+- [Environment Variables Architecture](#13-environment-variables-architecture)
+- [Runtime Configuration System](#14-runtime-configuration-system)
+- [Styling System](#15-styling-system)
+- [Routing Architecture](#16-routing-architecture)
+- [Security Strategy](#17-security-strategy)
+- [Project Philosophy](#18-project-philosophy)
+- [When to Use This Template](#19-when-to-use-this-template)
+- [Autor](#autor)
 
 ---
 
@@ -59,22 +57,22 @@ Este template permite iniciar proyectos empresariales con una **base robusta des
 
 Este proyecto utiliza tecnologías modernas del ecosistema de React para garantizar **rendimiento, mantenibilidad y escalabilidad**.
 
-| Categoría            | Tecnología      |
-| -------------------- | --------------- |
-| Core                 | React 19        |
-| Routing              | React Router v8 |
-| Lenguaje             | TypeScript      |
-| Build Tool           | Vite v8         |
-| Estado Global        | Redux Toolkit   |
-| Estado de Servidor   | React Query     |
-| Estilos              | Tailwind CSS v4 |
-| Componentes UI       | Ant Design      |
-| Iconos               | React Icons     |
-| Autenticación        | Azure MSAL      |
-| Sesión               | Cookie httpOnly (React Router) |
-| Cliente HTTP         | Axios           |
-| DevOps               | Docker          |
-| Calidad de Código    | ESLint          |
+| Categoría          | Tecnología                     |
+| ------------------ | ------------------------------ |
+| Core               | React 19                       |
+| Routing            | React Router v8                |
+| Lenguaje           | TypeScript                     |
+| Build Tool         | Vite v8                        |
+| Estado Global      | Redux Toolkit                  |
+| Estado de Servidor | React Query                    |
+| Estilos            | Tailwind CSS v4                |
+| Componentes UI     | Ant Design                     |
+| Iconos             | React Icons                    |
+| Autenticación      | Azure MSAL                     |
+| Sesión             | Cookie httpOnly (React Router) |
+| Cliente HTTP       | Axios                          |
+| DevOps             | Docker                         |
+| Calidad de Código  | ESLint                         |
 
 ### Librerías adicionales
 
@@ -128,8 +126,8 @@ window.ENV // solo valores públicos, inyectado por el loader raíz
 
 Esto permite que la aplicación se configure dinámicamente según el entorno.
 
-Proxy BFF (/api/*)
-El navegador llama a /api/*; la resource route app/routes/api.$.ts reenvía a API_BASE_URL
+Proxy BFF (/api/_)
+El navegador llama a /api/_; la resource route app/routes/api.$.ts reenvía a API_BASE_URL
 (igual en dev y prod, sin CORS) y agrega el Bearer desde la cookie de sesión httpOnly.
 
 Peticiones API Seguras
@@ -455,19 +453,18 @@ Al arrancar, `app/entry.server.tsx` ejecuta `validateServerEnv()` (`app/shared/a
 
 ## Variables requeridas
 
-| Variable | Obligatoria | Descripción |
-| -------- | ----------- | ----------- |
-| `API_BASE_URL` | sí | URL del backend (solo servidor). |
-| `SESSION_SECRET` | sí | ≥ 32 caracteres (`openssl rand -base64 32`). El valor de ejemplo se rechaza en producción. |
-| `SESSION_MAX_AGE_SECONDS` | no (7 días) | Vida de la cookie de sesión. |
-| `SESSION_COOKIE_SECURE` | no (`auto`) | `auto` = Secure solo en producción; `false` permite probar un build de producción por HTTP en una red local (arranca con warning). **En internet, siempre HTTPS.** |
-| `TRUST_PROXY` | no (`1`) | Saltos de proxy de confianza para calcular la IP real del cliente (`req.ip`). `0` sin proxy. No usar `true`. |
-| `AUTH_LOGIN_MODE` | no (5) | Métodos de login habilitados (1–7, ver sección 10). |
-| `GOOGLE_CLIENT_ID` | si el modo incluye Google | Client ID OAuth (web). |
-| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` | si el modo incluye Microsoft | App registration de Entra ID. |
-| `AZURE_REDIRECT_URI`, `AZURE_JWKS_URL` | no | Redirect (por defecto `<origen>/auth/redirect`) y authority personalizada. |
-| `ENVIRONMENT` | no | Público: se expone como `window.ENV.ENVIRONMENT`. |
-
+| Variable                               | Obligatoria                  | Descripción                                                                                                                                                        |
+| -------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `API_BASE_URL`                         | sí                           | URL del backend (solo servidor).                                                                                                                                   |
+| `SESSION_SECRET`                       | sí                           | ≥ 32 caracteres (`openssl rand -base64 32`). El valor de ejemplo se rechaza en producción.                                                                         |
+| `SESSION_MAX_AGE_SECONDS`              | no (7 días)                  | Vida de la cookie de sesión.                                                                                                                                       |
+| `SESSION_COOKIE_SECURE`                | no (`auto`)                  | `auto` = Secure solo en producción; `false` permite probar un build de producción por HTTP en una red local (arranca con warning). **En internet, siempre HTTPS.** |
+| `TRUST_PROXY`                          | no (`1`)                     | Saltos de proxy de confianza para calcular la IP real del cliente (`req.ip`). `0` sin proxy. No usar `true`.                                                       |
+| `AUTH_LOGIN_MODE`                      | no (5)                       | Métodos de login habilitados (1–7, ver sección 10).                                                                                                                |
+| `GOOGLE_CLIENT_ID`                     | si el modo incluye Google    | Client ID OAuth (web).                                                                                                                                             |
+| `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`   | si el modo incluye Microsoft | App registration de Entra ID.                                                                                                                                      |
+| `AZURE_REDIRECT_URI`, `AZURE_JWKS_URL` | no                           | Redirect (por defecto `<origen>/auth/redirect`) y authority personalizada.                                                                                         |
+| `ENVIRONMENT`                          | no                           | Público: se expone como `window.ENV.ENVIRONMENT`.                                                                                                                  |
 
 # Desarrollo
 
@@ -677,15 +674,15 @@ Tres métodos de login, todos resueltos **en el servidor de React Router** (patr
 
 ## Métodos habilitados: `AUTH_LOGIN_MODE`
 
-| Valor | Métodos |
-| ----- | ------- |
-| 1 | correo + Google + Microsoft |
-| 2 | Google + Microsoft |
-| 3 | correo + Google |
-| 4 | correo + Microsoft |
+| Valor | Métodos                                                  |
+| ----- | -------------------------------------------------------- |
+| 1     | correo + Google + Microsoft                              |
+| 2     | Google + Microsoft                                       |
+| 3     | correo + Google                                          |
+| 4     | correo + Microsoft                                       |
 | **5** | **solo correo y contraseña (por defecto si está vacío)** |
-| 6 | solo Google |
-| 7 | solo Microsoft |
+| 6     | solo Google                                              |
+| 7     | solo Microsoft                                           |
 
 - Un valor fuera de 1–7 **detiene el arranque** (no se cae al 5: un typo no debe habilitar silenciosamente el login con contraseña).
 - La UI (`LoginModule`) solo muestra los métodos habilitados (los recibe del `loader` de `/login`, sin secretos).
@@ -728,32 +725,32 @@ Como todo pasa por el BFF, el backend vería una sola IP. Por eso cada llamada s
 
 Centralizado en `app/shared/auth/auth.config.server.ts` (único archivo a ajustar):
 
-| Acción | Petición | Respuesta |
-| ------ | -------- | --------- |
-| Correo | `POST /v1/auth/login {email, password}` | `{data:{accessToken, refreshToken}}` |
-| Google | `POST /v1/auth/google {idToken}` | idem |
-| Microsoft | `POST /v1/auth/microsoft {idToken}` | idem |
-| Refresh | `POST /v1/auth/refresh {refreshToken}` | idem (rotación) |
-| Logout | `POST /v1/auth/logout {refreshToken}` + Bearer | — |
-| Usuario | `GET /v1/auth/me` + Bearer | `{data: IUserInfo}` |
+| Acción    | Petición                                       | Respuesta                            |
+| --------- | ---------------------------------------------- | ------------------------------------ |
+| Correo    | `POST /v1/auth/login {email, password}`        | `{data:{accessToken, refreshToken}}` |
+| Google    | `POST /v1/auth/google {idToken}`               | idem                                 |
+| Microsoft | `POST /v1/auth/microsoft {idToken}`            | idem                                 |
+| Refresh   | `POST /v1/auth/refresh {refreshToken}`         | idem (rotación)                      |
+| Logout    | `POST /v1/auth/logout {refreshToken}` + Bearer | —                                    |
+| Usuario   | `GET /v1/auth/me` + Bearer                     | `{data: IUserInfo}`                  |
 
 El backend debe **verificar** los ID tokens (firma con las JWKS del proveedor, `aud` = client ID, `iss`, `exp`; en Google además `email_verified`).
 
 ## Piezas
 
-| Archivo | Responsabilidad |
-| ------- | --------------- |
-| `app/shared/auth/auth.config.server.ts` | Contrato con el backend (rutas y parsers). |
-| `app/shared/auth/auth.env.server.ts` | `AUTH_LOGIN_MODE`, variables por proveedor, `SESSION_SECRET`, validación al arrancar. |
-| `app/shared/auth/auth.types.ts` | Tipos compartidos cliente/servidor (sin secretos). |
-| `app/shared/auth/session.server.ts` | `createCookieSessionStorage` + middleware raíz que emite el `Set-Cookie`. |
-| `app/shared/auth/backend.server.ts` | `backendFetch()`, `loginWithCredentials()`, `ensureFreshUser()` (/me), `logout()`. |
-| `app/shared/auth/auth.middleware.server.ts` | Middleware de rutas privadas / de invitado. |
-| `app/routes/login.tsx` | `loader` (config pública) y `action` (login de los 3 proveedores). |
-| `app/features/login/hooks/useGoogleSignIn.ts` | Carga perezosa de Google Identity Services. |
-| `app/configs/msal.service.ts` | MSAL v5 (cargado con `import()` solo si se usa). |
-| `app/routes/api.$.ts` | Proxy `/api/*` → `API_BASE_URL`. |
-| `app/routes/auth-redirect.tsx` | Página puente de MSAL v5 (`/auth/redirect`). |
+| Archivo                                       | Responsabilidad                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `app/shared/auth/auth.config.server.ts`       | Contrato con el backend (rutas y parsers).                                            |
+| `app/shared/auth/auth.env.server.ts`          | `AUTH_LOGIN_MODE`, variables por proveedor, `SESSION_SECRET`, validación al arrancar. |
+| `app/shared/auth/auth.types.ts`               | Tipos compartidos cliente/servidor (sin secretos).                                    |
+| `app/shared/auth/session.server.ts`           | `createCookieSessionStorage` + middleware raíz que emite el `Set-Cookie`.             |
+| `app/shared/auth/backend.server.ts`           | `backendFetch()`, `loginWithCredentials()`, `ensureFreshUser()` (/me), `logout()`.    |
+| `app/shared/auth/auth.middleware.server.ts`   | Middleware de rutas privadas / de invitado.                                           |
+| `app/routes/login.tsx`                        | `loader` (config pública) y `action` (login de los 3 proveedores).                    |
+| `app/features/login/hooks/useGoogleSignIn.ts` | Carga perezosa de Google Identity Services.                                           |
+| `app/configs/msal.service.ts`                 | MSAL v5 (cargado con `import()` solo si se usa).                                      |
+| `app/routes/api.$.ts`                         | Proxy `/api/*` → `API_BASE_URL`.                                                      |
+| `app/routes/auth-redirect.tsx`                | Página puente de MSAL v5 (`/auth/redirect`).                                          |
 
 Para llamar al backend desde un `loader`/`action`:
 
@@ -769,31 +766,31 @@ export async function loader({ context }: Route.LoaderArgs) {
 ## Configurar Google (Google Cloud Console)
 
 1. Crea o elige un proyecto en <https://console.cloud.google.com/>.
-2. **APIs y servicios → Pantalla de consentimiento de OAuth** (Google Auth Platform → Branding/Audience): tipo *Externo* (o *Interno* si es Workspace), nombre de la app, correo de soporte, dominios autorizados. Mientras esté en *Testing*, agrega usuarios de prueba.
+2. **APIs y servicios → Pantalla de consentimiento de OAuth** (Google Auth Platform → Branding/Audience): tipo _Externo_ (o _Interno_ si es Workspace), nombre de la app, correo de soporte, dominios autorizados. Mientras esté en _Testing_, agrega usuarios de prueba.
 3. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web.**
 4. **Orígenes de JavaScript autorizados**: `http://localhost`, `http://localhost:5173` (dev) y `https://tu-dominio` (prod). Para el botón de GIS en modo popup no hace falta "URI de redireccionamiento".
-5. Copia el *Client ID* a `GOOGLE_CLIENT_ID` (no hay client secret en el front). Usa `AUTH_LOGIN_MODE` 1, 2, 3 o 6.
+5. Copia el _Client ID_ a `GOOGLE_CLIENT_ID` (no hay client secret en el front). Usa `AUTH_LOGIN_MODE` 1, 2, 3 o 6.
 6. El backend debe validar el ID token con ese mismo Client ID como audiencia.
 7. Si agregas una CSP: `script-src https://accounts.google.com/gsi/client`, `frame-src https://accounts.google.com/gsi/`, `connect-src https://accounts.google.com/gsi/`, `style-src https://accounts.google.com/gsi/style`; y si usas `Cross-Origin-Opener-Policy`, debe ser `same-origin-allow-popups`.
 
 ## Configurar Microsoft (Entra ID)
 
 1. <https://entra.microsoft.com/> → **Identity → Applications → App registrations → New registration**.
-2. *Supported account types*: solo tu tenant (single tenant) o multitenant según el caso.
-3. *Redirect URI*: plataforma **Single-page application (SPA)** con `http://localhost:5173/auth/redirect` y `https://tu-dominio/auth/redirect` (la página puente de MSAL v5; debe coincidir exactamente).
-4. Copia *Application (client) ID* → `AZURE_CLIENT_ID` y *Directory (tenant) ID* → `AZURE_TENANT_ID`. Usa `AUTH_LOGIN_MODE` 1, 2, 4 o 7.
-5. *API permissions*: `openid`, `profile`, `email` (Microsoft Graph, delegados) — ya vienen por defecto con `User.Read`.
+2. _Supported account types_: solo tu tenant (single tenant) o multitenant según el caso.
+3. _Redirect URI_: plataforma **Single-page application (SPA)** con `http://localhost:5173/auth/redirect` y `https://tu-dominio/auth/redirect` (la página puente de MSAL v5; debe coincidir exactamente).
+4. Copia _Application (client) ID_ → `AZURE_CLIENT_ID` y _Directory (tenant) ID_ → `AZURE_TENANT_ID`. Usa `AUTH_LOGIN_MODE` 1, 2, 4 o 7.
+5. _API permissions_: `openid`, `profile`, `email` (Microsoft Graph, delegados) — ya vienen por defecto con `User.Read`.
 6. No se usa client secret en el front. El backend valida el ID token (JWKS de `https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`, `aud` = client ID, `iss` del tenant).
 
 ---
 
 # 11. State Management
 
-| Tipo de estado | Herramienta | Ejemplos |
-| -------------- | ----------- | -------- |
-| Datos del servidor | **TanStack Query** (vía `/api/*`) o `loader` | listas, detalle, catálogos |
-| Sesión / usuario | `loader` raíz → **Redux** (`user`) | nombre, rol (nunca tokens) |
-| UI / cliente | **Redux Toolkit** | menú colapsado, filtros locales |
+| Tipo de estado     | Herramienta                                  | Ejemplos                        |
+| ------------------ | -------------------------------------------- | ------------------------------- |
+| Datos del servidor | **TanStack Query** (vía `/api/*`) o `loader` | listas, detalle, catálogos      |
+| Sesión / usuario   | `loader` raíz → **Redux** (`user`)           | nombre, rol (nunca tokens)      |
+| UI / cliente       | **Redux Toolkit**                            | menú colapsado, filtros locales |
 
 El store se crea **uno por petición SSR / por pestaña** (`makeStore` en `app/store/index.ts`), nunca como singleton de módulo, para no mezclar usuarios en el servidor. Hooks tipados: `useAppSelector`, `useAppDispatch`.
 
@@ -817,7 +814,7 @@ export const persistWhitelist: Whitelist = {
 - Se guarda en `localStorage` bajo `app-state:v<PERSIST_VERSION>` (con `try/catch`; si el storage no está disponible simplemente no persiste).
 - Si cambias la forma de lo persistido, **sube `PERSIST_VERSION`**: las versiones anteriores se borran.
 - **Guarda anti-secretos**: aunque estén en la lista, se descartan (con error en consola) las claves cuyo nombre contenga `token`, `secret`, `password`, `jwt`, `session`, `cookie`, `credential`, `authorization` o `apiKey`, y cualquier valor con forma de JWT. Lo leído del storage también se vuelve a filtrar.
-- **Rehidratación**: ocurre en el cliente *después* de hidratar (`useEffect` en `app/root.tsx`), así el HTML del SSR y el primer render coinciden (sin errores de hidratación). Consecuencia: un valor persistido se aplica un instante después del primer pintado.
+- **Rehidratación**: ocurre en el cliente _después_ de hidratar (`useEffect` en `app/root.tsx`), así el HTML del SSR y el primer render coinciden (sin errores de hidratación). Consecuencia: un valor persistido se aplica un instante después del primer pintado.
 - Al cerrar sesión se borra el estado persistido.
 - Mecanismo: `app/store/persistence.ts` (propio, ~200 líneas, sin redux-persist).
 
@@ -827,15 +824,15 @@ Preferencias no sensibles fuera de Redux (p. ej. `theme`) pueden seguir en `loca
 
 ## 13. Environment Variables Architecture
 
-| Dónde | Qué |
-| ----- | --- |
-| `env.example` | Plantilla comentada de todas las variables. |
-| `server/config/env.js` | Producción: carga `.env.<APP_ENV>` o `/secrets/.env` con dotenv y muestra un diagnóstico enmascarado. |
-| `vite.config.ts` | Desarrollo: `loadEnv(mode)` y copia a `process.env` para loaders/actions. |
-| `app/shared/auth/auth.env.server.ts` | Lectura y **validación** de las variables de auth/sesión (`validateServerEnv`). |
-| `app/root.tsx` (`loader`) | Única puerta hacia el navegador: expone `window.ENV` con valores **públicos** (`ENVIRONMENT`). |
-| `app/types/window.d.ts` | Tipo `EnvConfig` de `window.ENV`. |
-| `app/shared/utils/get-env.utils.ts` | `getEnv('ENVIRONMENT')` en el cliente. |
+| Dónde                                | Qué                                                                                                   |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `env.example`                        | Plantilla comentada de todas las variables.                                                           |
+| `server/config/env.js`               | Producción: carga `.env.<APP_ENV>` o `/secrets/.env` con dotenv y muestra un diagnóstico enmascarado. |
+| `vite.config.ts`                     | Desarrollo: `loadEnv(mode)` y copia a `process.env` para loaders/actions.                             |
+| `app/shared/auth/auth.env.server.ts` | Lectura y **validación** de las variables de auth/sesión (`validateServerEnv`).                       |
+| `app/root.tsx` (`loader`)            | Única puerta hacia el navegador: expone `window.ENV` con valores **públicos** (`ENVIRONMENT`).        |
+| `app/types/window.d.ts`              | Tipo `EnvConfig` de `window.ENV`.                                                                     |
+| `app/shared/utils/get-env.utils.ts`  | `getEnv('ENVIRONMENT')` en el cliente.                                                                |
 
 Reglas:
 
@@ -848,7 +845,7 @@ Reglas:
 
 ## 14. Runtime Configuration System
 
-Las variables se leen en **tiempo de ejecución** (servidor Node + Express), no en el build: una sola imagen Docker sirve para todos los entornos (*build once, deploy anywhere*).
+Las variables se leen en **tiempo de ejecución** (servidor Node + Express), no en el build: una sola imagen Docker sirve para todos los entornos (_build once, deploy anywhere_).
 
 ```
 Docker / Secret Manager → process.env → loaders (servidor) → window.ENV (solo valores públicos)
@@ -1068,7 +1065,6 @@ Esto permite:
 - **Cadena de suministro**: `.npmrc` con `ignore-scripts=true`, `min-release-age=14`, `save-exact=true`, `allow-git=none`; `package-lock.json` versionado; `npm ci` en Docker.
 
 ---
-
 
 ## 18. Project Philosophy
 

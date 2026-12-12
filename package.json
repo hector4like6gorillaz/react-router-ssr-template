@@ -16,6 +16,8 @@
     "start:workspace": "APP_ENV=workspace node server/server.js",
     "start:localdev": "APP_ENV=localdev node server/server.js",
     "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "react-router typegen && tsc --noEmit",
     "build": "react-router typegen && tsc --noEmit && eslint . && react-router build"
   },
@@ -55,6 +57,7 @@
     "eslint-plugin-react-refresh": "0.5.8",
     "eslint-plugin-sonarjs": "4.2.3",
     "globals": "17.14.0",
+    "prettier": "3.10.1",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",

@@ -1,4 +1,8 @@
-import { createAction, type Reducer, type UnknownAction } from '@reduxjs/toolkit'
+import {
+  createAction,
+  type Reducer,
+  type UnknownAction,
+} from '@reduxjs/toolkit'
 
 /**
  * Mecanismo propio y pequeño de persistencia opt-in (sin redux-persist).
@@ -15,7 +19,10 @@ export interface PersistOptions {
   version: number
   keyPrefix: string
   /** Inyectable para pruebas; por defecto window.localStorage. */
-  storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>
+  storage?: Pick<
+    Storage,
+    'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'
+  >
   debounceMs?: number
 }
 
@@ -51,7 +58,10 @@ export const stripSensitive = (
 
   if (Array.isArray(value)) {
     const items = value
-      .map((item, index) => stripSensitive(item, `${path}[${index}]`, dropped).value)
+      .map(
+        (item, index) =>
+          stripSensitive(item, `${path}[${index}]`, dropped).value,
+      )
       .filter((item) => item !== undefined)
     return { value: items, dropped }
   }
@@ -115,7 +125,9 @@ export const rehydrate = createAction<PlainObject>('persistence/rehydrate')
 
 /** Envuelve el reducer raíz para aplicar lo rehidratado (merge superficial por slice). */
 export const withRehydrate =
-  <S>(reducer: Reducer<S, UnknownAction, Partial<S>>): Reducer<S, UnknownAction, Partial<S>> =>
+  <S>(
+    reducer: Reducer<S, UnknownAction, Partial<S>>,
+  ): Reducer<S, UnknownAction, Partial<S>> =>
   (state, action) => {
     const next = reducer(state, action)
     if (!rehydrate.match(action) || !isPlainObject(next)) return next
@@ -174,14 +186,19 @@ const removeOldVersions = (options: PersistOptions) => {
   }
 }
 
-export const loadPersistedState = (options: PersistOptions): PlainObject | null => {
+export const loadPersistedState = (
+  options: PersistOptions,
+): PlainObject | null => {
   const storage = getStorage(options)
   if (!storage || !hasEntries(options.whitelist)) return null
   try {
     const raw = storage.getItem(storageKey(options))
     if (!raw) return null
     // No se confía en lo guardado: se vuelve a filtrar por lista blanca y guarda.
-    const { value, dropped } = selectPersistable(JSON.parse(raw), options.whitelist)
+    const { value, dropped } = selectPersistable(
+      JSON.parse(raw),
+      options.whitelist,
+    )
     warnDropped(dropped)
     return Object.keys(value).length > 0 ? value : null
   } catch (error) {
@@ -190,7 +207,10 @@ export const loadPersistedState = (options: PersistOptions): PlainObject | null 
   }
 }
 
-export const savePersistedState = (state: unknown, options: PersistOptions): string | null => {
+export const savePersistedState = (
+  state: unknown,
+  options: PersistOptions,
+): string | null => {
   const storage = getStorage(options)
   if (!storage) return null
   try {
@@ -224,7 +244,10 @@ interface MinimalStore {
  * Llamar SOLO en el cliente y después de hidratar (useEffect): rehidrata
  * y empieza a guardar los cambios (con debounce). Devuelve la limpieza.
  */
-export const setupPersistence = (store: MinimalStore, options: PersistOptions) => {
+export const setupPersistence = (
+  store: MinimalStore,
+  options: PersistOptions,
+) => {
   removeOldVersions(options)
 
   if (!hasEntries(options.whitelist)) {

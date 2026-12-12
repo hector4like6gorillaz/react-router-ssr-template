@@ -1,11 +1,11 @@
 ---
 paths:
-  - "app/features/*/api/**/*.ts"
-  - "app/features/*/hooks/**/*.{ts,tsx}"
-  - "app/features/*/pages/**/*.tsx"
-  - "app/features/*/interfaces/**/*.ts"
-  - "app/shared/http/**/*.ts"
-  - "app/interfaces/**/*.ts"
+  - 'app/features/*/api/**/*.ts'
+  - 'app/features/*/hooks/**/*.{ts,tsx}'
+  - 'app/features/*/pages/**/*.tsx'
+  - 'app/features/*/interfaces/**/*.ts'
+  - 'app/shared/http/**/*.ts'
+  - 'app/interfaces/**/*.ts'
 ---
 
 # Consumo de endpoints con TanStack Query
@@ -58,9 +58,7 @@ export const getUsers = async (
   return data
 }
 
-export const postUser = async (
-  body: ICreateUser,
-): Promise<IBaseApi<IUser>> => {
+export const postUser = async (body: ICreateUser): Promise<IBaseApi<IUser>> => {
   const { data } = await SERVICE.post<IBaseApi<IUser>>(
     USERS_ENDPOINTS.users,
     body,
@@ -237,6 +235,7 @@ export default useCreateUser
 ```
 
 Notas del patrón actual:
+
 - `isLoading` que expone el hook es `isFetching` (query) o `isPending` (mutation).
 - Este patrón (estado local + `useEffect`) dispara los warnings conocidos `react-hooks/set-state-in-effect` y `exhaustive-deps` (`onSuccess` fuera de deps). Son warnings aceptados en `eslint.config.js`; no los conviertas en errores ni reescribas hooks existentes por eso.
 - Si necesitas el mensaje del backend en el toast: `getApiErrorMessage(error?.response?.data)` de `~/interfaces/errors.interface` (junta los mensajes de validación, que llegan como arreglo).

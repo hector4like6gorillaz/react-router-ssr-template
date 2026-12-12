@@ -98,7 +98,9 @@ export const getSessionSecrets = (): string[] => {
  * solo tiene sentido en una red local por HTTP: en internet SIEMPRE HTTPS.
  */
 export const getSessionCookieSecure = (): boolean => {
-  const value = (process.env.SESSION_COOKIE_SECURE || 'auto').trim().toLowerCase()
+  const value = (process.env.SESSION_COOKIE_SECURE || 'auto')
+    .trim()
+    .toLowerCase()
   if (value === 'auto') return isProduction()
   if (value === 'true') return true
   if (value === 'false') return false
@@ -149,7 +151,8 @@ export const getAuthSettings = (): AuthSettings => {
 
     let authority = ''
     if (jwksUrl) authority = jwksUrl.replace('<TENANT_ID>', tenantId)
-    else if (tenantId) authority = `https://login.microsoftonline.com/${tenantId}`
+    else if (tenantId)
+      authority = `https://login.microsoftonline.com/${tenantId}`
 
     if (!authority) {
       throw new ServerEnvError(

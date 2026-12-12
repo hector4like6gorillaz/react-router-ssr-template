@@ -1,8 +1,8 @@
 ---
 paths:
-  - "app/features/**/*.{ts,tsx}"
-  - "app/routes.ts"
-  - "app/routes/**/*.tsx"
+  - 'app/features/**/*.{ts,tsx}'
+  - 'app/routes.ts'
+  - 'app/routes/**/*.tsx'
 ---
 
 # Estructura de una feature
@@ -30,15 +30,15 @@ app/features/users/
 
 ## Convenciones de nombres (las que usa el repo)
 
-| Qué | Nombre | Export |
-| --- | --- | --- |
-| Página | `pages/<Feature>Module.tsx` (`LoginModule`, `HomeModule`) | `default` |
-| Componente | `components/PascalCase.tsx` | `default` |
-| Hook de feature | `hooks/useXxx.ts` (`.tsx` si devuelve JSX) | `default` + `export interface IUseXxx` |
-| Service | `api/<dominio>.service.ts` | nombrados (`getX`, `postX`, `<DOMINIO>_ENDPOINTS`) |
-| Queries | `api/<dominio>.querys.ts` (así, con "querys") | nombrados (`useFetchX`) |
-| Mutations | `api/<dominio>.mutations.ts` | nombrados (`usePostX`) |
-| Interfaces | `interfaces/<dominio>.interface.ts`, prefijo `I` | nombrados |
+| Qué             | Nombre                                                    | Export                                             |
+| --------------- | --------------------------------------------------------- | -------------------------------------------------- |
+| Página          | `pages/<Feature>Module.tsx` (`LoginModule`, `HomeModule`) | `default`                                          |
+| Componente      | `components/PascalCase.tsx`                               | `default`                                          |
+| Hook de feature | `hooks/useXxx.ts` (`.tsx` si devuelve JSX)                | `default` + `export interface IUseXxx`             |
+| Service         | `api/<dominio>.service.ts`                                | nombrados (`getX`, `postX`, `<DOMINIO>_ENDPOINTS`) |
+| Queries         | `api/<dominio>.querys.ts` (así, con "querys")             | nombrados (`useFetchX`)                            |
+| Mutations       | `api/<dominio>.mutations.ts`                              | nombrados (`usePostX`)                             |
+| Interfaces      | `interfaces/<dominio>.interface.ts`, prefijo `I`          | nombrados                                          |
 
 - Código de servidor de la feature: `api/<dominio>.server.ts` (solo lo importan módulos de ruta). Código solo de navegador que no deba ejecutarse en SSR: `*.client.ts`.
 - Tipos que usan varias features (respuestas base, paginación, errores) van en `app/interfaces/`; lo reutilizable sin dominio, en `app/shared/` (`components/`, `hooks/`, `utils/`).

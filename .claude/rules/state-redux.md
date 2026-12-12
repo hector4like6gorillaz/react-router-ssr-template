@@ -1,19 +1,19 @@
 ---
 paths:
-  - "app/store/**/*.ts"
+  - 'app/store/**/*.ts'
 ---
 
 # Estado con Redux Toolkit
 
 ## Qué va en Redux y qué no
 
-| Tipo de estado | Dónde |
-| --- | --- |
-| Datos del servidor (listas, detalle, catálogos) | TanStack Query (o `loader`). **Nunca en Redux.** |
-| Usuario de la sesión (nombre, rol, área) | slice `user`, hidratado desde el loader raíz. Solo lectura en features. |
-| Estado de UI compartido entre pantallas (menú colapsado, filtros) | Redux |
-| Estado local de un componente o de un formulario | `useState` en el hook de la feature |
-| Tokens, secretos, credenciales | **Nunca** (viven solo en la cookie httpOnly) |
+| Tipo de estado                                                    | Dónde                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Datos del servidor (listas, detalle, catálogos)                   | TanStack Query (o `loader`). **Nunca en Redux.**                        |
+| Usuario de la sesión (nombre, rol, área)                          | slice `user`, hidratado desde el loader raíz. Solo lectura en features. |
+| Estado de UI compartido entre pantallas (menú colapsado, filtros) | Redux                                                                   |
+| Estado local de un componente o de un formulario                  | `useState` en el hook de la feature                                     |
+| Tokens, secretos, credenciales                                    | **Nunca** (viven solo en la cookie httpOnly)                            |
 
 ## Piezas
 

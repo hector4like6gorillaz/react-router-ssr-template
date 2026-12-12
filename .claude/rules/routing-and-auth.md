@@ -1,15 +1,15 @@
 ---
 paths:
-  - "app/routes.ts"
-  - "app/routes/**/*.{ts,tsx}"
-  - "app/root.tsx"
-  - "app/shared/routes/**/*.ts"
-  - "app/shared/auth/**/*.ts"
-  - "app/shared/components/menu-lateral/**/*.tsx"
-  - "app/shared/components/top-statusbar/**/*.tsx"
-  - "app/features/login/**/*.{ts,tsx}"
-  - "app/configs/**/*.ts"
-  - "server/**/*.js"
+  - 'app/routes.ts'
+  - 'app/routes/**/*.{ts,tsx}'
+  - 'app/root.tsx'
+  - 'app/shared/routes/**/*.ts'
+  - 'app/shared/auth/**/*.ts'
+  - 'app/shared/components/menu-lateral/**/*.tsx'
+  - 'app/shared/components/top-statusbar/**/*.tsx'
+  - 'app/features/login/**/*.{ts,tsx}'
+  - 'app/configs/**/*.ts'
+  - 'server/**/*.js'
 ---
 
 # Rutas, auth y BFF
@@ -62,12 +62,12 @@ Una ruta privada no aparece sola en el menú:
 
 ## Loader/action vs TanStack Query
 
-| Necesidad | Dónde |
-| --- | --- |
-| Datos del backend para pintar una página | TanStack Query vía `/api/*` (ver `api-tanstack-query.md`) |
-| Sesión / usuario, configuración pública, redirecciones | `loader` (servidor) |
-| Formularios que cambian la sesión (login, logout) | `action` + `<Form method="post" action={mapRoutes.x}>` de `react-router` |
-| Proteger rutas | `middleware` (`requireAuthMiddleware`, `redirectIfAuthenticatedMiddleware`) |
+| Necesidad                                              | Dónde                                                                       |
+| ------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Datos del backend para pintar una página               | TanStack Query vía `/api/*` (ver `api-tanstack-query.md`)                   |
+| Sesión / usuario, configuración pública, redirecciones | `loader` (servidor)                                                         |
+| Formularios que cambian la sesión (login, logout)      | `action` + `<Form method="post" action={mapRoutes.x}>` de `react-router`    |
+| Proteger rutas                                         | `middleware` (`requireAuthMiddleware`, `redirectIfAuthenticatedMiddleware`) |
 
 - Logout y cualquier cambio de estado: **solo por POST** (nunca un GET que modifique). Ejemplo: `CloseSessionModal` hace `<Form method="post" action={mapRoutes.closeSession}>`.
 - En un `loader`/`action`, llama al backend con `backendFetch`, nunca con axios ni con `fetch` a `API_BASE_URL`:
@@ -83,6 +83,7 @@ Una ruta privada no aparece sola en el menú:
   ```
 
   Opciones: `json` (body JSON), `auth: true | 'optional' | false`, `onUnauthorized: 'redirect' | 'return'`, `signal`.
+
 - Errores de `action` que la UI muestra: `return data({ error: '...' }, { status })`; la página los lee con `useActionData` desde su hook (como `useLogin`). Éxito: `redirect(mapRoutes.x)`.
 - Lo que devuelve un loader viaja al navegador: **nunca** tokens ni secretos.
 

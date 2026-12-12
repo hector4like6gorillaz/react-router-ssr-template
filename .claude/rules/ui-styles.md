@@ -1,20 +1,20 @@
 ---
 paths:
-  - "app/**/*.tsx"
-  - "app/styles/**/*.css"
+  - 'app/**/*.tsx'
+  - 'app/styles/**/*.css'
 ---
 
 # UI y estilos
 
 ## Quién hace qué
 
-| Herramienta | Para qué |
-| --- | --- |
-| **antd 6** | Controles e interacción: `Button`, `Input`, `Input.Password`, `Alert`, `Table`, `Spin`, `Badge`, `Divider`, `Modal` (vía `ModalCustom`). Tema global en `ConfigProvider` de `root.tsx`. |
-| **Tailwind 4** (clases en JSX) | Layout, espaciado, tipografía, colores y estados. Es la forma por defecto de dar estilo. |
-| **CSS de tema** (`app/styles/theme.*.css`) | Tokens con `@theme` que generan utilidades Tailwind. |
-| `app/styles/global.css` | Reset, fuentes, scrollbar y overrides globales de clases `.ant-*`. Solo para cambios que apliquen a toda la app. |
-| `react-icons` | Iconos (`react-icons/fi`, `fa6`, `io5`, `ai`, `lu`). |
+| Herramienta                                | Para qué                                                                                                                                                                                |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **antd 6**                                 | Controles e interacción: `Button`, `Input`, `Input.Password`, `Alert`, `Table`, `Spin`, `Badge`, `Divider`, `Modal` (vía `ModalCustom`). Tema global en `ConfigProvider` de `root.tsx`. |
+| **Tailwind 4** (clases en JSX)             | Layout, espaciado, tipografía, colores y estados. Es la forma por defecto de dar estilo.                                                                                                |
+| **CSS de tema** (`app/styles/theme.*.css`) | Tokens con `@theme` que generan utilidades Tailwind.                                                                                                                                    |
+| `app/styles/global.css`                    | Reset, fuentes, scrollbar y overrides globales de clases `.ant-*`. Solo para cambios que apliquen a toda la app.                                                                        |
+| `react-icons`                              | Iconos (`react-icons/fi`, `fa6`, `io5`, `ai`, `lu`).                                                                                                                                    |
 
 No hay CSS por componente ni CSS Modules: no crees archivos `.css` nuevos para una pantalla; usa clases Tailwind. Tailwind 4 no tiene `tailwind.config.js`: los tokens se declaran en `@theme` dentro de `app/styles/`, y `index.css` los importa.
 

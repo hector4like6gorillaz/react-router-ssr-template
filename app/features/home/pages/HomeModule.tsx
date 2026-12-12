@@ -1,7 +1,9 @@
 import { useAppSelector } from '~/store'
 
 const HomeModule = () => {
-  const userName = useAppSelector((state) => state.user.userInfo?.nombre_usuario)
+  const userName = useAppSelector(
+    (state) => state.user.userInfo?.nombre_usuario,
+  )
 
   return (
     <div className="h-full overflow-auto p-6">
