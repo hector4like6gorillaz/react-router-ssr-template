@@ -1,0 +1,29 @@
+# ==========================================================================
+# Compose para levantar SOLO el frontend (SSR).
+#
+# Para trabajar con todo el stack (backend NestJS, Postgres, MinIO, Mailpit)
+# usa el workspace: workspace/workspace-fullstack (make setup && make up).
+#
+# El BFF reenvía las llamadas del navegador a /api/* hacia API_BASE_URL
+# (solo en el servidor). Dentro de una red de compose el backend se alcanza
+# por su nombre de servicio, p. ej. API_BASE_URL=http://backend:8080
+# (el workspace ya lo define). En local fuera de Docker: http://localhost:3001
+# ==========================================================================
+services:
+  remix-app:
+    container_name: front-remix
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    ports:
+      - "5173:5173"
+
+    environment:
+      PORT: 5173
+      NODE_ENV: production
+      APP_ENV: workspace
+
+    env_file:
+      - .env.workspace

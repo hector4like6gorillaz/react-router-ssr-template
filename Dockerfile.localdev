@@ -1,0 +1,116 @@
+# ==========================================
+# 1. BASE: Definimos la imagen base
+# ==========================================
+# Node 26 = línea LTS activa (Lithium). React Router 8 exige >= 22.22.
+# Corepack ya no viene incluido desde Node 25; se usa npm (incluido).
+FROM node:26.15.0-alpine AS base
+
+WORKDIR /home/node/app
+
+
+# ==========================================
+# 2. DEPS: Instalamos TODAS las dependencias
+# ==========================================
+FROM base AS deps
+
+# Copiamos solo los archivos de dependencias para aprovechar el caché de Docker
+COPY package.json package-lock.json .npmrc ./
+
+# Instalamos todo (incluyendo devDependencies como Vite, Tailwind, TypeScript)
+# sin ejecutar scripts de instalación de terceros
+RUN npm ci --ignore-scripts --no-audit --no-fund
+
+
+# ==========================================
+# 3. PROD-DEPS: Solo dependencias de producción
+# ==========================================
+FROM base AS production-deps
+
+COPY package.json package-lock.json .npmrc ./
+
+# Instalamos SOLO las dependencias necesarias para producción
+RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund \
+    && npm cache clean --force
+
+
+# ==========================================
+# 4. BUILDER: Compilamos la aplicación
+# ==========================================
+FROM base AS builder
+
+# Copiamos las dependencias completas del paso de deps
+COPY --from=deps /home/node/app/node_modules ./node_modules
+
+# Copiamos TODO el código fuente
+COPY . .
+
+# Definimos variables para el build
+ENV NODE_ENV=production
+
+# Ejecutamos el build
+# Esto genera el build de React Router/Vite
+RUN npm run build
+
+
+# ==========================================
+# 5. RUNNER: La imagen final que se ejecutará
+# ==========================================
+FROM base AS runner
+
+WORKDIR /home/node/app
+
+# Configuramos el entorno de producción
+ENV NODE_ENV=production
+
+# Puerto de la aplicación
+ENV PORT=5173
+
+
+# ==========================================
+# A. Package manifests
+# ==========================================
+COPY --from=builder /home/node/app/package.json ./
+
+
+# ==========================================
+# B. Production dependencies
+# ==========================================
+COPY --from=production-deps /home/node/app/node_modules ./node_modules
+
+
+# ==========================================
+# C. Build generado
+# ==========================================
+COPY --from=builder /home/node/app/build ./build
+
+
+# ==========================================
+# D. Archivos públicos
+# ==========================================
+COPY --from=builder /home/node/app/public ./public
+
+
+# ==========================================
+# E. Servidor Express personalizado
+# ==========================================
+# El servidor está en:
+# /home/node/app/server/server.js
+#
+# Se copia TODO el directorio server porque server.js
+# depende de config, middleware, proxy, routes y services.
+COPY --from=builder /home/node/app/server ./server
+
+
+# ==========================================
+# F. Puerto
+# ==========================================
+EXPOSE 5173
+
+
+# ==========================================
+# G. Start
+# ==========================================
+USER node
+
+# node directo (sin npm) para que las señales lleguen al proceso
+CMD ["node", "server/server.js"]

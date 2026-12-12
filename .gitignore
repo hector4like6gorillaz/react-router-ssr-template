@@ -1,0 +1,67 @@
+###################################
+# 1. Build Artifacts & Virtual Environments
+###################################
+
+# Python virtual environment and compilation files
+/.venv/
+*/__pycache__/
+/build/
+/.pytest_cache/
+*.py[cod]
+*$py.class
+
+# Docker build context
+/dist/
+
+# Node/Frontend build artifacts
+/node_modules/
+/.cache/
+/.react-router/
+
+# TypeScript incremental build info
+tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+###################################
+# 2. Local IDE and Debugging
+###################################
+
+# VS Code/IDE files
+/.vscode/
+.DS_Store
+!.gitkeep
+
+# Logs and Debugging
+npm-debug.log
+yarn-debug.log
+yarn-error.log*
+lerna-debug.log
+pnpm-debug.log*
+
+###################################
+# 3. Tooling and AI Artifacts
+###################################
+
+# Gemini-cli files and context
+/.gemini_local/prompts/
+/.gemini_local/debug/
+
+# Secrets, Environment, and Credentials
+/config/credentials/sgc-dev.json
+/config/.env
+/config/.env.*
+!/config/.env.example.localdev
+
+###################################
+# 4. Project-Specific Sub-Directories
+###################################
+
+# Setuptools files
+/.idea
+/*.suo
+/*.ntvs*
+/*.njsproj
+/*.sln
+/*.sw?
+.env.*
+.env
