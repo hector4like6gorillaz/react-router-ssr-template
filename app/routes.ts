@@ -6,7 +6,7 @@ export const routeFiles = {
   closeSession: 'routes/close-session.tsx',
   home: 'routes/home.tsx',
   splash: 'routes/SplashInit.tsx',
-  hideAuth: 'routes/hideOnAutenticated.tsx',
+  hideAuth: 'routes/hideOnAuthenticated.tsx',
   private: 'routes/PrivateRoute.tsx',
   layout: 'routes/MainLayout.tsx',
   dashboard: 'routes/dashboard.tsx',

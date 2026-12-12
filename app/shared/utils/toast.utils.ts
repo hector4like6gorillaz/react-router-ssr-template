@@ -1,6 +1,6 @@
-import { toast } from "react-toastify";
+import { toast } from 'react-toastify'
 
 export const notifyToast = (
-  prase: string,
-  type: "error" | "warning" | "success"
-) => toast[type](prase);
+  message: string,
+  type: 'error' | 'warning' | 'success',
+) => toast[type](message)

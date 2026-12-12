@@ -1,15 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 
 export interface UserInitState {
   userInfo: IUserInfo | null
-  isAutenticated: boolean
+  isAuthenticated: boolean
 }
 
 export const initialUserState: UserInitState = {
   userInfo: null,
-  isAutenticated: false,
+  isAuthenticated: false,
 }
 
 export const userSlice = createSlice({
@@ -19,7 +19,7 @@ export const userSlice = createSlice({
     // Se sincroniza desde el loader raíz; no guarda tokens.
     setUserInfo: (state, action: PayloadAction<IUserInfo | null>) => {
       state.userInfo = action.payload
-      state.isAutenticated = action.payload !== null
+      state.isAuthenticated = action.payload !== null
     },
   },
 })

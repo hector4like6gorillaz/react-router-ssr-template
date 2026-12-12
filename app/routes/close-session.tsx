@@ -1,5 +1,5 @@
 import { redirect } from 'react-router'
-import CloseSessionModule from '~/features/close-session/CloseSessionModule'
+import CloseSessionModule from '~/features/close-session/pages/CloseSessionModule'
 import { logout } from '~/shared/auth/backend.server'
 import { mapRoutes } from '~/shared/routes/routesMap'
 

@@ -1,6 +1,6 @@
 import { useAppSelector } from '~/store'
 
-const DasboardModule = () => {
+const DashboardModule = () => {
   const userName = useAppSelector((state) => state.user.userInfo?.nombre_usuario)
 
   return (
@@ -15,4 +15,4 @@ const DasboardModule = () => {
   )
 }
 
-export default DasboardModule
+export default DashboardModule

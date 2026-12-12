@@ -12,7 +12,7 @@ import {
   type AuthTokens,
   type LoginCredentials,
 } from './auth.config.server'
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 import { getClientIp } from './client-ip.server'
 import {
   getSessionHandle,

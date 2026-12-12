@@ -1,4 +1,4 @@
-import DasboardModule from '~/features/dashboard/pages/DasboardModule'
+import DashboardModule from '~/features/dashboard/pages/DashboardModule'
 
 export function meta() {
   return [
@@ -8,5 +8,5 @@ export function meta() {
 }
 
 export default function Dashboard() {
-  return <DasboardModule />
+  return <DashboardModule />
 }

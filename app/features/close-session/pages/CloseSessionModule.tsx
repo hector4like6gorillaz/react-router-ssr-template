@@ -1,6 +1,6 @@
 import { Spin } from 'antd'
 import logo from '~/assets/logos/remix.png'
-import useCloseSession from './hooks/useCloseSession'
+import useCloseSession from '../hooks/useCloseSession'
 
 const CloseSessionModule = () => {
   useCloseSession()

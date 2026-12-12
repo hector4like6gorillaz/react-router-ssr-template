@@ -6,7 +6,7 @@ import {
   type Session,
   type SessionStorage,
 } from 'react-router'
-import type { IUserInfo } from '~/features/splash/splash.interfaces'
+import type { IUserInfo } from '~/interfaces/user.interface'
 import type { AuthTokens } from './auth.config.server'
 import { getSessionCookieSecure, getSessionSecrets } from './auth.env.server'
 

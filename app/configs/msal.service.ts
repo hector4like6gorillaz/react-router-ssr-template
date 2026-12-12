@@ -1,5 +1,5 @@
 import { PublicClientApplication } from '@azure/msal-browser'
-import type { MsalClientConfig } from './masal.types'
+import type { MsalClientConfig } from './msal.types'
 
 /**
  * Este módulo solo se carga con import() dinámico desde useLogin y

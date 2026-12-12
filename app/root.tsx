@@ -159,7 +159,7 @@ export default function App() {
       user: {
         ...initialUserState,
         userInfo: user,
-        isAutenticated: user !== null,
+        isAuthenticated: user !== null,
       },
     }),
   )
