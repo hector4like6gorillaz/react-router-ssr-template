@@ -58,7 +58,11 @@ const isSameOriginRequest = (request: Request) => {
 const proxy = async ({ request, params, context }: Route.ActionArgs) => {
   if (!SAFE_METHODS.has(request.method) && !isSameOriginRequest(request)) {
     return Response.json(
-      { code: 403, success: false, message: 'Origen no permitido' },
+      {
+        statusCode: 403,
+        message: 'Origen no permitido',
+        error: 'Forbidden',
+      },
       { status: 403 },
     )
   }

@@ -1,23 +1,34 @@
 /**
- * Shape of a backend error response body.
+ * Cuerpo de error del backend NestJS (filtro global de excepciones).
  *
- * The backend normalizes every error through its exception handlers into the
- * same `StandardResponse` envelope (app/shared/handlers/exceptions_handlers.py):
+ *   { "statusCode": 400, "message": ["email must be an email"],
+ *     "error": "Bad Request", "path": "/v1/...", "requestId": "..." }
  *
- *   { "code": 422, "success": false, "message": "...", "data": ... }
- *
- * Axios rejects non-2xx responses, so this is what lives on
- * `AxiosError<IApiErrorResponse>.response.data`.
+ * `message` es un arreglo en errores de validación (ValidationPipe) y texto en
+ * los demás. Axios rechaza las respuestas no 2xx, así que esto vive en
+ * `AxiosError<IApiErrorResponse>.response.data`. El BFF responde con la misma
+ * forma cuando la sesión no es válida (401).
  */
 export interface IApiErrorResponse {
-  code: number
-  success: false
-  message: string
-  data?: unknown
+  statusCode: number
+  message: string | string[]
+  error?: string
+  path?: string
+  requestId?: string
+}
+
+/** Mensaje legible para un toast, sea texto o arreglo de validación. */
+export const getApiErrorMessage = (
+  body: IApiErrorResponse | undefined,
+  fallback = 'Ocurrió un error',
+): string => {
+  if (!body) return fallback
+  return Array.isArray(body.message)
+    ? body.message.join(', ')
+    : body.message || fallback
 }
 
 /**
- * @deprecated Kept as an alias for existing imports. The real backend error
- * body is {@link IApiErrorResponse}, not `{ error, statusCode }`.
+ * @deprecated Alias para imports existentes. Usa {@link IApiErrorResponse}.
  */
 export type CustomError = IApiErrorResponse

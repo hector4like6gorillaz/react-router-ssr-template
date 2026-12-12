@@ -169,7 +169,11 @@ const unauthorized = (
   return (
     response ??
     Response.json(
-      { code: 401, success: false, message: 'Sesión no válida o expirada' },
+      {
+        statusCode: 401,
+        message: 'Sesión no válida o expirada',
+        error: 'Unauthorized',
+      },
       { status: 401 },
     )
   )
